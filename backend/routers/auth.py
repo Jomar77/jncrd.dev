@@ -1,0 +1,84 @@
+import os
+import random
+import resend
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.orm import Session
+from datetime import datetime, timezone
+
+from .. import models, schemas
+from ..database import get_db
+from ..limiter import limiter
+from ..auth_utils import create_access_token
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+resend.api_key = os.getenv("RESEND_API_KEY")
+
+@router.post("/request-otp")
+@limiter.limit("5/minute")
+async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Depends(get_db)):
+    # Generate 6-digit OTP
+    otp_code = f"{random.randint(100000, 999999)}"
+    
+    # Save to db
+    db_otp = models.OTPRequest(email=req.email, otp_code=otp_code)
+    db.add(db_otp)
+    
+    # Ensure visitor exists
+    visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).first()
+    if not visitor:
+        visitor = models.Visitor(email=req.email)
+        db.add(visitor)
+        
+    db.commit()
+
+    # Send email (if API key is set)
+    if resend.api_key:
+        try:
+            resend.Emails.send({
+                "from": "Acme <onboarding@resend.dev>", # Replace with your verified domain
+                "to": [req.email],
+                "subject": "Your Login Code",
+                "html": f"<strong>Your one-time password is: {otp_code}</strong>"
+            })
+        except Exception as e:
+            print(f"Failed to send email: {e}")
+    else:
+        print(f"DEV MODE: OTP for {req.email} is {otp_code}")
+
+    return {"message": "OTP sent to email"}
+
+
+@router.post("/verify-otp", response_model=schemas.Token)
+@limiter.limit("10/minute")
+async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(get_db)):
+    # Find latest OTP for this email
+    otp_record = db.query(models.OTPRequest).filter(
+        models.OTPRequest.email == req.email,
+        models.OTPRequest.is_used == False
+    ).order_by(models.OTPRequest.created_at.desc()).first()
+
+    if not otp_record:
+        raise HTTPException(status_code=400, detail="No active OTP found")
+
+    # Check expiration (e.g., 10 mins)
+    now_utc = datetime.utcnow()
+    if (now_utc - otp_record.created_at).total_seconds() > 600:
+        raise HTTPException(status_code=400, detail="OTP expired")
+
+    if otp_record.otp_code != req.otp_code:
+        raise HTTPException(status_code=400, detail="Invalid OTP")
+
+    # Mark as used
+    otp_record.is_used = True
+    
+    # Verify Visitor
+    visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).first()
+    visitor.is_verified = True
+    
+    db.commit()
+
+    # Issue JWT Token
+    access_token = create_access_token(data={"sub": visitor.email})
+    
+    return {"access_token": access_token, "token_type": "bearer"}

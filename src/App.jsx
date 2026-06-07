@@ -1,4 +1,5 @@
 import { Box } from '@chakra-ui/react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import HeroChat from './components/HeroChat';
 import About from './components/About';
@@ -7,8 +8,9 @@ import Experience from './components/Experience';
 import Projects from './components/Projects';
 import TechStack from './components/TechStack';
 import Contact from './components/Contact';
+import Compliance from './Compliance';
 
-function App() {
+function Home() {
   const handleScrollDown = () => {
     const aboutSection = document.getElementById('about');
     if (aboutSection) {
@@ -27,6 +29,17 @@ function App() {
       <TechStack />
       <Contact />
     </Box>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/compliance" element={<Compliance />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
