@@ -1,2 +1,22 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# End of line settings
+*.js eol=lf
+*.jsx eol=lf
+*.ts eol=lf
+*.tsx eol=lf
+*.css eol=lf
+*.html eol=lf
+*.json eol=lf
+*.md eol=lf
+*.yaml eol=lf
+*.yml eol=lf
+*.sh eol=lf
+
+# Disable diff format for large files
+*.pack binary
+*.db binary 
+
+.env
+.antigravity/*
