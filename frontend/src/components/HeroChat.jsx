@@ -47,7 +47,7 @@ export default function HeroChat({ onScrollDown }) {
   const inputRef = useRef(null);
   const toast = useToast();
 
-  const API_URL = "http://localhost:8000";
+  const API_URL = "http://localhost:8000/api";
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
