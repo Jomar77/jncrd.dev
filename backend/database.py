@@ -1,9 +1,9 @@
-import os
 from sqlalchemy import create_engine
+from .config import settings
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 # Use PostgreSQL URL from environment variable
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost/dbname")
+DATABASE_URL = settings.database_url
 
 engine = create_engine(DATABASE_URL)
 

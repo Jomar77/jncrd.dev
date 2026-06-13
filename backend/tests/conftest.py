@@ -7,8 +7,10 @@ from unittest.mock import MagicMock
 # os.environ["DATABASE_URL"] = "sqlite:///./test_app.db"
 # os.environ["VECTOR_DB_URL"] = "sqlite:///./test_app.db"
 
-# Mock OpenAI before it gets imported so tests don't make real API calls
+# Mock OpenAI and PGVector before it gets imported so tests don't make real API calls or DB connections
 sys.modules['langchain_openai'] = MagicMock()
+sys.modules['langchain_postgres'] = MagicMock()
+sys.modules['langchain_postgres.vectorstores'] = MagicMock()
 
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

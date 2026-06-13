@@ -85,9 +85,9 @@ These tables are created by `Base.metadata.create_all()` and live inside the `jn
 
 | Table | Purpose |
 |-------|---------|
-| `visitors` (or `users`) | Stores visitor emails and verification status |
-| `otp_requests` | Stores OTP codes for email verification |
-| `daily_usage` | Tracks daily OpenAI API cost (hard cap: $0.50/day) |
+| `chatbot_visitors` | Stores visitor emails and verification status |
+| `chatbot_otps` | Stores OTP codes for email verification |
+| `chatbot_daily_usage` | Tracks daily OpenAI API cost (hard cap: $0.50/day) |
 | `langchain_pg_embedding` | Stores the pgvector embeddings for the resume data, created by LangChain |
 | `langchain_pg_collection`| Stores the collection name (`resume_vectors`) |
 
@@ -103,12 +103,16 @@ VECTOR_COLLECTION_NAME=resume_vectors
 
 # Must match the Secret in auto-apply-jobs/appsettings.json > PortfolioSync
 WEBHOOK_SECRET=test_secret_for_local_dev
+WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS=300
 
 # OpenAI for chat + embeddings
 OPENAI_API_KEY=
 
 # Resend for OTP emails (prints to console if empty)
 RESEND_API_KEY=
+
+# JWT Secret for Auth Token Generation
+JWT_SECRET_KEY=your_jwt_secret_key_here
 ```
 
 ---

@@ -1,4 +1,4 @@
-import { Box, Container, Heading, Text, VStack, Link, useColorModeValue } from '@chakra-ui/react';
+import { Box, Container, Heading, Text, VStack, Link, useColorModeValue, Button } from '@chakra-ui/react';
 import Navbar from './components/Navbar';
 
 export default function Compliance() {
@@ -10,6 +10,7 @@ export default function Compliance() {
       <Navbar />
       <Container maxW="container.md" pt={32} pb={16}>
         <VStack align="start" spacing={6}>
+          <Button as="a" href="/" variant="outline" size="sm" mb={4}>&larr; Back to Home</Button>
           <Heading as="h1" size="2xl" className="gradient-text">Privacy & Compliance</Heading>
           
           <Text fontSize="lg" fontWeight="bold">Data Collection & Privacy</Text>

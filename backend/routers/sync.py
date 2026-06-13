@@ -1,19 +1,16 @@
-import os
 import hmac
 import hashlib
 import time
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import ValidationError
 from ..sync_embedder import ResumeSyncPayload, process_and_embed_resume
-from dotenv import load_dotenv
-
-load_dotenv()
+from ..config import settings
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
-WEBHOOK_SECRET = os.getenv("WEBHOOK_SECRET", "")
+WEBHOOK_SECRET = settings.webhook_secret
 # Tolerance in seconds (5 minutes)
-WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS = int(os.getenv("WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS", "300"))
+WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS = settings.webhook_timestamp_tolerance_seconds
 
 @router.post("/resume")
 async def sync_resume(

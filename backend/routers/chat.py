@@ -51,6 +51,8 @@ async def ask_question(
     try:
         answer = get_answer(req.question)
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"AI Error: {str(e)}")
 
     # 4. Estimate cost (Roughly 0.2 cents per query for testing)

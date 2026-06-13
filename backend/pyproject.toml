@@ -1,0 +1,30 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "FastAPI backend for jncrd.dev"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "alembic>=1.18.4",
+    "email-validator",
+    "fastapi",
+    "httpx",
+    "langchain",
+    "langchain-community",
+    "langchain-openai",
+    "langchain-postgres",
+    "openai",
+    "pgvector",
+    "playwright>=1.60.0",
+    "psycopg2-binary",
+    "pydantic",
+    "pydantic-settings",
+    "pyjwt",
+    "pytest",
+    "pytest-asyncio",
+    "python-dotenv",
+    "resend",
+    "slowapi",
+    "sqlalchemy",
+    "uvicorn",
+]

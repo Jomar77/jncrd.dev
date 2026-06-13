@@ -40,6 +40,7 @@ export default function HeroChat({ onScrollDown }) {
   const [otpSent, setOtpSent] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [isVerified, setIsVerified] = useState(false);
+  const [token, setToken] = useState(null);
   const [isAuthLoading, setIsAuthLoading] = useState(false);
   const [questionsRemaining, setQuestionsRemaining] = useState(3);
   
@@ -67,7 +68,10 @@ export default function HeroChat({ onScrollDown }) {
         toast({ title: "OTP Sent!", description: "Check your email.", status: "success", duration: 3000 });
       } else {
         const error = await res.json();
-        toast({ title: "Error", description: error.detail || "Failed to send OTP", status: "error" });
+        let errMsg = "Failed to send OTP";
+        if (typeof error.detail === 'string') errMsg = error.detail;
+        else if (Array.isArray(error.detail)) errMsg = error.detail[0].msg;
+        toast({ title: "Error", description: errMsg, status: "error" });
       }
     } catch (err) {
       toast({ title: "Error", description: "Network error", status: "error" });
@@ -75,7 +79,7 @@ export default function HeroChat({ onScrollDown }) {
     setIsAuthLoading(false);
   };
 
-  const handleVerifyOtp = async () => {
+    const handleVerifyOtp = async () => {
     if (!otpCode) return;
     setIsAuthLoading(true);
     try {
@@ -85,11 +89,19 @@ export default function HeroChat({ onScrollDown }) {
         body: JSON.stringify({ email, otp_code: otpCode })
       });
       if (res.ok) {
+        const data = await res.json();
+        setToken(data.access_token);
+        if (data.questions_remaining !== undefined) {
+            setQuestionsRemaining(data.questions_remaining);
+        }
         setIsVerified(true);
         toast({ title: "Verified!", description: "You can now chat with the AI.", status: "success", duration: 3000 });
       } else {
         const error = await res.json();
-        toast({ title: "Error", description: error.detail || "Invalid OTP", status: "error" });
+        let errMsg = "Invalid OTP";
+        if (typeof error.detail === 'string') errMsg = error.detail;
+        else if (Array.isArray(error.detail)) errMsg = error.detail[0].msg;
+        toast({ title: "Error", description: errMsg, status: "error" });
       }
     } catch (err) {
       toast({ title: "Error", description: "Network error", status: "error" });
@@ -114,7 +126,10 @@ export default function HeroChat({ onScrollDown }) {
     try {
         const res = await fetch(`${API_URL}/chat/ask`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
             body: JSON.stringify({ email, question: message })
         });
         
@@ -124,9 +139,12 @@ export default function HeroChat({ onScrollDown }) {
             setMessages(prev => [...prev, { role: 'assistant', content: data.answer }]);
             setQuestionsRemaining(data.questions_remaining);
         } else {
-            // Fallback to keyword matching on error response (e.g. rate limit, backend error)
-            const fallbackResponse = getKeywordResponse(message);
-            setMessages(prev => [...prev, { role: 'assistant', content: fallbackResponse }]);
+            // Display backend error message directly
+            const errMsg = typeof data.detail === 'string' ? data.detail : "An error occurred.";
+            setMessages(prev => [...prev, { role: 'assistant', content: `**Notice:** ${errMsg}` }]);
+            if (res.status === 403) {
+                setQuestionsRemaining(0);
+            }
         }
     } catch (err) {
         // Fallback to keyword matching on network error

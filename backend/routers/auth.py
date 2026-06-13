@@ -1,4 +1,3 @@
-import os
 import random
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -9,10 +8,11 @@ from .. import models, schemas
 from ..database import get_db
 from ..limiter import limiter
 from ..auth_utils import create_access_token
+from ..config import settings
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
-resend.api_key = os.getenv("RESEND_API_KEY")
+resend.api_key = settings.resend_api_key
 
 @router.post("/request-otp")
 @limiter.limit("5/minute")
@@ -62,7 +62,7 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
         raise HTTPException(status_code=400, detail="No active OTP found")
 
     # Check expiration (e.g., 10 mins)
-    now_utc = datetime.utcnow()
+    now_utc = datetime.now(timezone.utc)
     if (now_utc - otp_record.created_at).total_seconds() > 600:
         raise HTTPException(status_code=400, detail="OTP expired")
 
@@ -81,4 +81,8 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
     # Issue JWT Token
     access_token = create_access_token(data={"sub": visitor.email})
     
-    return {"access_token": access_token, "token_type": "bearer"}
+    return {
+        "access_token": access_token, 
+        "token_type": "bearer",
+        "questions_remaining": max(0, 3 - visitor.questions_asked)
+    }

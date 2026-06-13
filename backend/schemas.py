@@ -10,6 +10,7 @@ class OTPVerify(BaseModel):
 class Token(BaseModel):
     access_token: str
     token_type: str
+    questions_remaining: int = 3
 
 class ChatRequest(BaseModel):
     question: str
