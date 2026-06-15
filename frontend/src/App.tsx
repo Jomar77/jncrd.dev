@@ -1,5 +1,7 @@
 import { Box } from '@chakra-ui/react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { useEffect } from 'react';
+import { getNewZealandSeason } from './utils/season';
 import Navbar from './components/Navbar';
 import HeroChat from './components/HeroChat';
 import About from './components/About';
@@ -9,6 +11,7 @@ import Projects from './components/Projects';
 import TechStack from './components/TechStack';
 import Contact from './components/Contact';
 import Compliance from './Compliance';
+
 
 function Home() {
   const handleScrollDown = () => {
@@ -33,6 +36,20 @@ function Home() {
 }
 
 function App() {
+  useEffect(() => {
+    const season = getNewZealandSeason();
+    // Remove all season classes from both html and body
+    const classes = ['theme-winter', 'theme-spring', 'theme-summer', 'theme-autumn'];
+    classes.forEach(c => {
+      document.documentElement.classList.remove(c);
+      document.body.classList.remove(c);
+    });
+    // Add the active season class
+    document.documentElement.classList.add(`theme-${season}`);
+    document.body.classList.add(`theme-${season}`);
+    console.log(`[Season Theme] Activated New Zealand season theme: ${season}`);
+  }, []);
+
   return (
     <BrowserRouter>
       <Routes>

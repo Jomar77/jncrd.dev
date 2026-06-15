@@ -1,5 +1,11 @@
 from typing import Optional
+import os
+from dotenv import load_dotenv
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Load backend-specific env variables into os.environ for LangChain
+backend_dir = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(backend_dir, ".env"))
 
 class Settings(BaseSettings):
     jwt_secret_key: str = "your-super-secret-key-please-change-in-prod"

@@ -13,7 +13,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../../backend/.env') });
 
 test.describe('Webhook Data Sync & Retrieval', () => {
   test('syncs data via webhook and queries it via chat', async ({ request }) => {
-    const backendUrl = 'http://localhost:8000/api';
+    const backendUrl = 'http://127.0.0.1:8000/api';
     const secret = process.env.WEBHOOK_SECRET || 'test_secret_for_local_dev';
     const timestamp = Math.floor(Date.now() / 1000).toString();
     
