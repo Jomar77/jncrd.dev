@@ -8,65 +8,29 @@ import {
   HStack,
   Icon,
   Collapse,
-  useDisclosure,
+  Button,
 } from '@chakra-ui/react';
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { FiArrowDownRight, FiArrowUpRight } from 'react-icons/fi';
+import { FiArrowDownRight, FiArrowUpRight, FiDownload } from 'react-icons/fi';
 
 const MotionBox = motion(Box);
 
 const experiences = [
   {
-    period: '2024 – Present',
-    company: 'Briscoe Group Limited',
-    role: 'Sales Assistant',
-    points: [
-      'Managed 10+ inbound customer calls regarding order status and technical inquiries, ensuring timely resolution.',
-      'Navigated complex store inventory and 1000+ products using SAP Weaver to provide accurate stock information and process customer requests.',
-      'Acted as a technical point of contact for customers using digital kiosks for online order processing.',
-    ],
-  },
-  {
     period: '2023 – Present',
     company: 'Southern Institute of Technology',
-    role: 'Casual Library Staff',
+    role: 'Support Engineer',
     points: [
-      'Resolved 90% of student and staff hardware and software issues.',
-      'Managed database queries and catalogued over 5,000 library materials using specialized library software.',
-    ],
-  },
-  {
-    period: '2023',
-    company: 'Electoral Commission',
-    role: 'Vote Counter',
-    points: [
-      'Manually counted thousands of votes ensuring accuracy in ballot tallying.',
-      'Recorded and verified election results for multiple suburbs.',
-    ],
-  },
-  {
-    period: '2022',
-    company: 'Nama Microgreens',
-    role: 'Research and Development Intern',
-    points: [
-      'Conducted SWOT Analysis, Porter\'s Five Forces analysis, and competitor product research, compiling detailed documentation.',
-      'Developed a Smart Event Booking System: Led a full-stack development team, managing deployment and user support logic.',
-    ],
-  },
-  {
-    period: '2021 – 2022',
-    company: 'Invercargill Working Men\'s Club',
-    role: 'Function Assistant',
-    points: [
-      'Arranged and set up venues for various functions, ensuring all equipment and materials were prepared and in place.',
-      'Dedicated to providing exceptional service to attendees, addressing inquiries, and resolving issues promptly and courteously.',
+      'Resolved 90% of student and staff hardware and software issues, providing technical troubleshooting and system resolution.',
+      'Managed database queries and catalogued over 5,000 materials using specialized database software.',
+      'Supported campus-wide users with network access, software installations, and hardware setups.',
     ],
   },
 ];
 
 function ExperienceItem({ exp, index, isInView }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(true); // Keep it open by default since there's only one job
 
   return (
     <MotionBox
@@ -186,15 +150,43 @@ export default function Experience() {
           </Heading>
         </MotionBox>
 
-        <VStack align="stretch" spacing={0}>
-          {experiences.map((exp, i) => (
-            <ExperienceItem
-              key={exp.company + exp.period}
-              exp={exp}
-              index={i}
-              isInView={isInView}
-            />
-          ))}
+        <VStack align="stretch" spacing={8}>
+          <VStack align="stretch" spacing={0}>
+            {experiences.map((exp, i) => (
+              <ExperienceItem
+                key={exp.company + exp.period}
+                exp={exp}
+                index={i}
+                isInView={isInView}
+              />
+            ))}
+          </VStack>
+
+          <MotionBox
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            alignSelf="start"
+          >
+            <Button
+              as="a"
+              href="/resume.pdf"
+              download="Jomar_Resume.pdf"
+              leftIcon={<FiDownload />}
+              colorScheme="cyan"
+              variant="outline"
+              size="lg"
+              borderRadius="xl"
+              _hover={{
+                bg: 'rgba(143, 169, 176, 0.15)',
+                borderColor: 'accent.cyan',
+                transform: 'translateY(-2px)',
+              }}
+              transition="all 0.2s"
+            >
+              Download Full Resume (PDF)
+            </Button>
+          </MotionBox>
         </VStack>
       </Container>
     </Box>
