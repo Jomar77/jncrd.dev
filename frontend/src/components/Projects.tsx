@@ -19,52 +19,60 @@ const MotionBox = motion(Box);
 
 const projects = [
   {
-    title: 'AI Business Blueprint',
+    title: 'Retail Restock Agent',
     description:
-      'Architected an AI-powered business plan creation platform with CMS integration and advanced Stripe payment workflows, enabling automated onboarding and monetization.',
-    tags: ['OpenAI', 'React', 'Stripe Connect', 'Laravel'],
+      'Architected an event-driven architecture (EDA) to process real-time inventory updates by integrating SMS webhooks with a centralized, stateless cloud backend.',
+    tags: ['Event-Driven Architecture', 'SMS Webhooks', 'Cloud Backend', 'C# / .NET'],
     accent: 'brand.400',
     gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(34,211,238,0.1))',
   },
   {
-    title: 'Transport Management System',
+    title: 'Python Automation',
     description:
-      'Custom TMS designed to streamline operations — tracking jobs, managing trips, ensuring health & safety compliance, and handling inductions. Reduced operational costs significantly.',
-    tags: ['C# / .NET', 'SQL', 'Azure', 'React Native'],
+      'Developed Python scripts to automate social media engagement tasks (TikTok streak automation) to maintain 100% streak on user\'s end, decreasing manual tasks by 60%.',
+    tags: ['Python', 'Automation', 'Streak Sync'],
     accent: 'accent.cyan',
     gradient: 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(52,211,153,0.1))',
   },
   {
-    title: 'Fundraising Platform',
+    title: 'Client Portfolio & User Manual',
     description:
-      'Built a custom fundraising platform for clubs and schools across NZ, enabling secure donations, campaign management, and streamlined user engagement.',
-    tags: ['React', 'Stripe', 'Laravel', 'MySQL'],
+      'Designed and developed a client portfolio including a customized User Manual (Poet Travelling) that yielded an 80% use rate and reduced inquiries by 20%.',
+    tags: ['Technical Documentation', 'User Manual', 'Web Design'],
     accent: 'accent.green',
     gradient: 'linear-gradient(135deg, rgba(52,211,153,0.2), rgba(251,146,60,0.1))',
   },
   {
-    title: 'E-Commerce Platform',
+    title: 'Enterprise Network Security & Design',
     description:
-      'Engineered a scalable e-commerce platform with third-party stock management integration, ensuring accurate inventory sync and efficient order processing.',
-    tags: ['Vue.js', 'TradeMe API', 'WordPress', 'PHP'],
+      'Simulated a secure corporate environment in Cisco Packet Tracer, implementing VLANs, IPSec tunnels, and IP filtering to secure traffic and optimize routing.',
+    tags: ['Cisco Packet Tracer', 'VLANs', 'IPSec', 'Security'],
     accent: 'accent.orange',
     gradient: 'linear-gradient(135deg, rgba(251,146,60,0.2), rgba(244,114,182,0.1))',
   },
   {
-    title: 'Mobile Learning Platform',
+    title: 'Handwritten Number Recognition',
     description:
-      'Developed a mobile learning platform delivering on-demand educational video content with integrated content management and scalable backend systems.',
-    tags: ['React Native', 'Node.js', 'Firebase', 'Video API'],
+      'Developed and deployed a deep learning model using TensorFlow and Keras to classify handwritten digits from the MNIST dataset using CNNs.',
+    tags: ['TensorFlow', 'Keras', 'CNNs', 'Python'],
     accent: 'accent.pink',
     gradient: 'linear-gradient(135deg, rgba(244,114,182,0.2), rgba(124,58,237,0.1))',
   },
   {
-    title: 'Marketplace Integration Hub',
+    title: 'Tunisia House Price Predictor',
     description:
-      'Business website integrated with TradeMe and FarmTrader marketplaces, automating product synchronization and expanding digital sales channels.',
-    tags: ['Laravel', 'API Integration', 'MySQL', 'Cron Jobs'],
+      'Created and deployed a regression-based machine learning model leveraging a dataset of 1,000+ listings to predict property prices in Tunisia.',
+    tags: ['Machine Learning', 'Regression', 'Python'],
     accent: 'brand.300',
     gradient: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(34,211,238,0.1))',
+  },
+  {
+    title: 'Text Summarization Tool',
+    description:
+      'Engineered a Python-based NLP text summarization tool utilizing BERT and TF-IDF architectures to generate concise summaries from large documents.',
+    tags: ['Python', 'BERT', 'TF-IDF', 'NLP'],
+    accent: 'brand.400',
+    gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(52,211,153,0.1))',
   },
 ];
 
@@ -73,7 +81,7 @@ export default function Projects() {
   const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
-    <Box as="section" id="projects" py={{ base: 20, md: 28 }} position="relative">
+    <Box as="section" id="projects" py={{ base: 20, md: 28 }} position="relative" overflow="hidden">
       {/* Decorative gradient */}
       <Box
         position="absolute"

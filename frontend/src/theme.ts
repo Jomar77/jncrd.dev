@@ -52,6 +52,8 @@ const theme = extendTheme({
         bg: 'surface.dark',
         color: 'whiteAlpha.900',
         scrollBehavior: 'smooth',
+        overflowX: 'hidden',
+        maxWidth: '100%',
       },
       '::-webkit-scrollbar': {
         width: '6px',

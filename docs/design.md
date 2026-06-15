@@ -373,16 +373,16 @@ main.tsx
 | **Section ID** | `#contact` (rendered as `<footer>`)     |
 | **State**    | None (uses `useRef` + `useInView`)        |
 | **Content**  | CTA heading with `.gradient-text`, 3 social links (GitHub, LinkedIn, Email), copyright, location "New Zealand" |
-| **Links**    | GitHub: `github.com/Jomar77`, LinkedIn: `linkedin.com/in/jomar`, Email: `hello@jncrd.dev` |
+| **Links**    | GitHub: `github.com/Jomar77`, LinkedIn: `linkedin.com/in/jomnacorda`, Email: `hello@jncrd.dev` |
 
 #### Compliance
 
 | Aspect       | Detail                                    |
 |--------------|-------------------------------------------|
-| **File**     | `src/Compliance.tsx` (48 lines)           |
+| **Files**    | `src/Compliance.tsx`, `src/OTPCompliance.tsx` |
 | **Props**    | None                                      |
-| **Route**    | `/compliance`                             |
-| **Content**  | Privacy policy — data collection, OTP, chat logging, rate limiting, GDPR |
+| **Routes**   | `/compliance`, `/otp-compliance`          |
+| **Content**  | General Privacy Policy & Compliance, and a dedicated OTP & Anti-Email Harvesting Compliance Policy |
 | **Dynamic**  | Shows `new Date().toLocaleDateString()` as "Last updated" |
 
 ---

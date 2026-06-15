@@ -11,7 +11,7 @@ const MotionFlex = motion(Flex);
 const suggestedPrompts = [
   "Who is Jomar?",
   "What are your skills?",
-  "Tell me about your AI approach",
+  "Tell me about your event-driven projects",
   "Show me your projects",
 ];
 
@@ -77,27 +77,27 @@ interface BackupBotResponse {
 const backupBotResponses: BackupBotResponse[] = [
   {
     keywords: ['who', 'jomar', 'about', 'profile', 'background', 'intro', 'name', 'bio', 'personal'],
-    response: "Jomar is an **AI-native Software Engineer** and builder based in New Zealand. He has commercial and academic experience developing robust platforms using **C#, .NET**, and **relational SQL**. What sets him apart is his **AI-first approach**—integrating AI tools and prompt engineering into every stage of development, testing, and deployment to make engineering workflows faster, smarter, and highly reliable."
+    response: "Jomar is a **Software Engineer** and systems builder based in Christchurch, New Zealand. He has commercial and academic experience developing robust platforms using **C#, .NET**, and **relational SQL**. He focuses on building event-driven systems, optimizing database queries, and setting up automated CI/CD pipelines to bridge software design with operational efficiency."
   },
   {
     keywords: ['skills', 'tech', 'stack', 'languages', 'frameworks', 'libraries', 'database', 'tools', 'frontend', 'backend', 'databases'],
-    response: "Jomar's tech stack is modern and versatile:\n\n• **Languages & Frameworks**: C# / .NET, TypeScript, React, Next.js, Vue.js, PHP, Laravel, Node.js, FastAPI.\n• **Databases & Vector Stores**: PostgreSQL, MySQL, PGVector.\n• **Cloud & Infrastructure**: Azure Cloud, AWS Storage, Docker, Nginx, Vercel.\n• **AI & Integrations**: OpenAI GPT models, Stripe Payments, TradeMe API, Adobe PDF, Sharpspring."
+    response: "Jomar's tech stack focuses on backend development, databases, and DevOps:\n\n• **Core Languages & Frameworks**: C# / .NET 8, ASP.NET Core, Python, TypeScript, React.\n• **Databases & Vector Stores**: PostgreSQL, SQL Server, Entity Framework Core, LINQ.\n• **Cloud & DevOps**: Azure, Docker, CI/CD pipelines (Azure DevOps), Railway.\n• **Specialties**: Event-Driven Architecture, Query Optimization, Data Modeling, Technical Documentation, Cisco Networking."
   },
   {
-    keywords: ['projects', 'portfolio', 'apps', 'websites', 'work', 'tms', 'blueprint', 'fundraising', 'ecommerce'],
-    response: "Here are some of Jomar's featured projects:\n\n• **AI Business Blueprint**: An AI-powered platform for generating business plans, featuring advanced Stripe payment workflows and CMS integrations (React, Laravel).\n• **Transport Management System (TMS)**: A custom system streamlining operations by tracking jobs, trips, safety compliance, and inductions (C# / .NET, SQL, Azure, React Native).\n• **Fundraising Platform**: A donation platform enabling secure NZ-wide fundraising for schools and clubs (React, Stripe, Laravel).\n• **E-Commerce / TradeMe Hub**: Integrates TradeMe API for stock management and automated inventory synchronization (Vue.js, WordPress, PHP)."
+    keywords: ['projects', 'portfolio', 'apps', 'websites', 'work', 'tms', 'agent', 'automation', 'cisco', 'restock'],
+    response: "Here are some of Jomar's featured projects:\n\n• **Retail Restock Agent**: An event-driven architecture (EDA) to process real-time inventory updates by integrating SMS webhooks with a centralized, stateless cloud backend (C# / .NET, SMS webhooks).\n• **Python Automation**: Automated social media engagement tasks (TikTok streak automation) to maintain 100% streak, decreasing manual tasks by 60% (Python).\n• **Client Portfolio & User Manual**: Designed and developed a client portfolio including a customized User Manual (Poet Travelling) that yielded an 80% use rate and reduced inquiries by 20%.\n• **Enterprise Network Security & Design**: Simulated a secure corporate environment in Cisco Packet Tracer, implementing VLANs, IPSec tunnels, and IP filtering to secure traffic and optimize routing."
   },
   {
-    keywords: ['experience', 'job', 'work', 'history', 'career', 'employment', 'back9', 'freelance'],
-    response: "Jomar's career history demonstrates strong engineering expertise:\n\n• **Back9 Creative (2023 – Present)**: Full Stack Developer. Engineered a custom Azure-backed TMS, built nationwide fundraising systems, and integrated AI-assisted workflows.\n• **Freelance Developer (2021 – 2023)**: Developed native Android apps (Java), built custom CMSs, and created responsive web apps using React, Vue, and Laravel.\n• **President Model United Nations (2022)**: Designed and optimized the UI/UX and database schemas for their event registration portal, handling peak traffic successfully."
+    keywords: ['experience', 'job', 'work', 'history', 'career', 'employment', 'briscoe', 'sit', 'electoral', 'microgreens'],
+    response: "Jomar's career history demonstrates strong engineering and technical support expertise:\n\n• **Sales Assistant at Briscoe Group Limited (2024 – Present)**: Managed 10+ inbound customer calls, navigated inventory using SAP Weaver, and served as a technical point of contact for digital kiosk systems.\n• **Casual Library Staff at Southern Institute of Technology (2023 – Present)**: Resolved 90% of student and staff hardware/software issues and managed database queries of 5,000+ materials.\n• **Vote Counter at Electoral Commission (2023)**: Counted thousands of votes and verified election results with high accuracy.\n• **R&D Intern at Nama Microgreens (2022)**: Conducted SWOT and Porter's analysis, and developed a Smart Event Booking System web app leading a full-stack team."
   },
   {
     keywords: ['ai', 'chatbot', 'openai', 'native', 'prompt', 'rag', 'llm', 'copilot'],
-    response: "Jomar takes an **AI-native approach** to development. He leverages LLMs and vector embeddings not just in the products he builds (like this RAG chatbot), but also internally to design systems, optimize databases, write automated Playwright E2E tests, and speed up debugging. This makes his development lifecycle exceptionally agile."
+    response: "Jomar takes a **systems-first approach** to development. He focuses on building event-driven architectures, optimizing SQL database schemas, and automating manual tasks (like administrative work using Python). He also works with RAG chatbots and vector databases (like pgvector) to build AI-powered solutions."
   },
   {
     keywords: ['contact', 'hire', 'email', 'connect', 'linkedin', 'github', 'reach', 'social'],
-    response: "You can reach Jomar and view his profiles here:\n\n• **Email**: [jomar@example.com](mailto:jomar@example.com)\n• **GitHub**: [github.com/Jomar77](https://github.com/Jomar77)\n• **LinkedIn**: [linkedin.com/in/jomar](https://linkedin.com/in/jomar)\n\nYou can also check out the [Compliance Policy](/compliance) page."
+    response: "You can reach Jomar and view his profiles here:\n\n• **Email**: [hello@jncrd.dev](mailto:hello@jncrd.dev)\n• **GitHub**: [github.com/Jomar77](https://github.com/Jomar77)\n• **LinkedIn**: [linkedin.com/in/jomnacorda](https://www.linkedin.com/in/jomnacorda/)"
   }
 ];
 
@@ -324,7 +324,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
 
   return (
     <Box as="section" id="hero" minH="100vh" display="flex" flexDirection="column" alignItems="center" justifyContent="center" position="relative" overflow="hidden" px={4}>
-      <Box position="absolute" top="-20%" left="50%" transform="translateX(-50%)" w="600px" h="600px" bg="radial-gradient(circle, rgba(124,58,237,0.15) 0%, transparent 70%)" borderRadius="full" pointerEvents="none" zIndex={0} />
+      <Box position="absolute" top="-20%" left="50%" transform="translateX(-50%)" w="600px" h="600px" bg="radial-gradient(circle, var(--glow-primary-dim) 0%, transparent 70%)" borderRadius="full" pointerEvents="none" zIndex={0} />
 
       <Container maxW="container.md" position="relative" zIndex={1}>
         {/* Welcome state */}
@@ -360,7 +360,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
 
         {/* Chat Box */}
         {messages.length > 0 && (
-          <VStack spacing={4} align="stretch" maxH={{ base: '50vh', md: '55vh' }} overflowY="auto" mb={4} px={2} css={{ '&::-webkit-scrollbar': { width: '4px' }, '&::-webkit-scrollbar-thumb': { background: 'rgba(124,58,237,0.3)', borderRadius: '4px' } }}>
+          <VStack spacing={4} align="stretch" maxH={{ base: '50vh', md: '55vh' }} overflowY="auto" mb={4} px={2} css={{ '&::-webkit-scrollbar': { width: '4px' }, '&::-webkit-scrollbar-thumb': { background: 'var(--glow-primary)', borderRadius: '4px' } }}>
             {messages.map((msg, i) => (
               <MotionFlex key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} justify={msg.role === 'user' ? 'flex-end' : 'flex-start'} align="start" gap={3}>
                 {msg.role === 'assistant' && <Avatar size="sm" bg="brand.500" icon={<FiTerminal size={16} />} mt={1} />}
@@ -394,16 +394,16 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                 <Text fontSize="sm" color="gray.400" textAlign="center">I ask for your email so I can reach out if you have interesting questions.</Text>
                 {!otpSent ? (
                     <HStack w="100%">
-                        <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="your@email.com" type="email" bg="rgba(0,0,0,0.2)" border="1px solid rgba(124,58,237,0.3)" />
-                        <Button colorScheme="purple" onClick={handleRequestOtp} isLoading={isAuthLoading} leftIcon={<FiMail/>}>Send OTP</Button>
+                        <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="your@email.com" type="email" bg="rgba(0,0,0,0.2)" border="1px solid var(--input-border)" />
+                        <Button colorScheme="brand" onClick={handleRequestOtp} isLoading={isAuthLoading} leftIcon={<FiMail/>}>Send OTP</Button>
                     </HStack>
                 ) : (
                     <HStack w="100%">
-                        <Input value={otpCode} onChange={(e)=>setOtpCode(e.target.value)} placeholder="6-digit code" type="text" bg="rgba(0,0,0,0.2)" border="1px solid rgba(124,58,237,0.3)" />
+                        <Input value={otpCode} onChange={(e)=>setOtpCode(e.target.value)} placeholder="6-digit code" type="text" bg="rgba(0,0,0,0.2)" border="1px solid var(--input-border)" />
                         <Button colorScheme="cyan" onClick={handleVerifyOtp} isLoading={isAuthLoading} leftIcon={<FiCheck/>}>Verify</Button>
                     </HStack>
                 )}
-                <Text fontSize="xs" color="gray.500">By verifying, you agree to our <Text as="a" href="/compliance" color="brand.400" textDecoration="underline">Compliance Policy</Text></Text>
+                <Text fontSize="xs" color="gray.500">By verifying, you agree to our <Text as="a" href="/otp-compliance" color="brand.400" textDecoration="underline">Compliance Policy</Text></Text>
             </VStack>
           ) : (
             <VStack spacing={2} align="stretch">
@@ -415,7 +415,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                   <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup Bot Mode</Badge> (Unlimited questions)
                 </Text>
               )}
-              <Flex bg="surface.card" border="1px solid" borderColor="surface.border" borderRadius="2xl" p={2} align="center" _focusWithin={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px rgba(124,58,237,0.5)' }} transition="all 0.2s">
+              <Flex bg="surface.card" border="1px solid" borderColor="surface.border" borderRadius="2xl" p={2} align="center" _focusWithin={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px var(--glow-primary)' }} transition="all 0.2s">
                 <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleKeyDown} placeholder="Ask me anything about Jomar's resume..." variant="unstyled" px={4} py={2} fontSize="sm" color="whiteAlpha.900" isDisabled={!isBackendDown && questionsRemaining <= 0} />
                 <Tooltip label="Send message" placement="top">
                   <IconButton aria-label="Send Message" icon={<FiSend />} onClick={() => handleSend()} isDisabled={!input.trim() || (!isBackendDown && questionsRemaining <= 0)} size="sm" borderRadius="xl" bg={input.trim() ? 'brand.500' : 'surface.cardHover'} color="white" _hover={{ bg: 'brand.400' }} />

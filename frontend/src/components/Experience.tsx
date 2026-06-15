@@ -18,37 +18,49 @@ const MotionBox = motion(Box);
 
 const experiences = [
   {
-    period: '2023 – Present',
-    company: 'Back9 Creative',
-    role: 'Full Stack Software Developer',
+    period: '2024 – Present',
+    company: 'Briscoe Group Limited',
+    role: 'Sales Assistant',
     points: [
-      'Developed and maintained websites including landing pages, e-commerce sites, and complex integration platforms with responsive designs.',
-      'Integrated custom software with third-party APIs — OpenAI, Payment Gateways, Adobe PDF, Sharpspring, AWS Storage, and TradeMe API.',
-      'Part of the development team building a custom Transport Management System, streamlining operations, tracking jobs, managing trips, and ensuring compliance.',
-      'Built a custom fundraising platform for clubs and schools across New Zealand.',
-      'Leveraged AI tools and prompt engineering to accelerate development workflows and improve code quality.',
+      'Managed 10+ inbound customer calls regarding order status and technical inquiries, ensuring timely resolution.',
+      'Navigated complex store inventory and 1000+ products using SAP Weaver to provide accurate stock information and process customer requests.',
+      'Acted as a technical point of contact for customers using digital kiosks for online order processing.',
     ],
   },
   {
-    period: '2021 – 2023',
-    company: 'Freelance',
-    role: 'Website & Android Developer',
+    period: '2023 – Present',
+    company: 'Southern Institute of Technology',
+    role: 'Casual Library Staff',
     points: [
-      'Built custom CMS solutions enabling clients to manage content efficiently.',
-      'Developed various websites from simple pages to complex platforms with API integrations.',
-      'Built native Android apps using Java, optimized for performance, security, and scalability.',
-      'Used modern frameworks — React, Vue.js, Laravel, and WordPress — to deliver fast, responsive experiences.',
-      'Implemented e-commerce solutions with secure payment gateways and inventory management.',
+      'Resolved 90% of student and staff hardware and software issues.',
+      'Managed database queries and catalogued over 5,000 library materials using specialized library software.',
+    ],
+  },
+  {
+    period: '2023',
+    company: 'Electoral Commission',
+    role: 'Vote Counter',
+    points: [
+      'Manually counted thousands of votes ensuring accuracy in ballot tallying.',
+      'Recorded and verified election results for multiple suburbs.',
     ],
   },
   {
     period: '2022',
-    company: 'President Model United Nations',
-    role: 'Website Developer',
+    company: 'Nama Microgreens',
+    role: 'Research and Development Intern',
     points: [
-      'Designed and implemented an improved UI/UX for the event registration portal.',
-      'Streamlined database architecture for enhanced storage efficiency and faster data retrieval.',
-      'Handled concurrent users during peak traffic periods without downtime.',
+      'Conducted SWOT Analysis, Porter\'s Five Forces analysis, and competitor product research, compiling detailed documentation.',
+      'Developed a Smart Event Booking System: Led a full-stack development team, managing deployment and user support logic.',
+    ],
+  },
+  {
+    period: '2021 – 2022',
+    company: 'Invercargill Working Men\'s Club',
+    role: 'Function Assistant',
+    points: [
+      'Arranged and set up venues for various functions, ensuring all equipment and materials were prepared and in place.',
+      'Dedicated to providing exceptional service to attendees, addressing inquiries, and resolving issues promptly and courteously.',
     ],
   },
 ];
@@ -68,7 +80,7 @@ function ExperienceItem({ exp, index, isInView }) {
       onClick={() => setIsOpen(!isOpen)}
       role="button"
       tabIndex={0}
-      _hover={{ bg: 'rgba(124,58,237,0.03)' }}
+      _hover={{ bg: 'var(--glow-primary-dim)' }}
       transition_css="background 0.3s"
     >
       <Text

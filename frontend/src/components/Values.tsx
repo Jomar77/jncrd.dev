@@ -11,9 +11,9 @@ import { useRef } from 'react';
 const MotionBox = motion(Box);
 
 const values = [
-  'AI-First Development',
-  'Clean Architecture',
-  'Problem-Solving Mindset',
+  'Systems-First Architecture',
+  'Data & Analytics Focus',
+  'Operational Efficiency',
   'Continuous Learning',
   'Agile Collaboration',
 ];

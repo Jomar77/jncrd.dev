@@ -1,160 +1,129 @@
 ---
 name: 'Vivid Stark: Winter Edition'
 colors:
-  surface: '#131313'
-  surface-dim: '#131313'
-  surface-bright: '#393939'
-  surface-container-lowest: '#0e0e0e'
-  surface-container-low: '#1b1b1b'
-  surface-container: '#1f1f1f'
-  surface-container-high: '#2a2a2a'
-  surface-container-highest: '#353535'
-  on-surface: '#e2e2e2'
-  on-surface-variant: '#c7c4d8'
-  inverse-surface: '#e2e2e2'
-  inverse-on-surface: '#303030'
-  outline: '#918fa1'
-  outline-variant: '#464555'
-  surface-tint: '#c3c0ff'
-  primary: '#c3c0ff'
-  on-primary: '#1d00a5'
-  primary-container: '#4f46e5'
-  on-primary-container: '#dad7ff'
-  inverse-primary: '#4d44e3'
-  secondary: '#89ceff'
-  on-secondary: '#00344d'
-  secondary-container: '#00a2e6'
-  on-secondary-container: '#00344e'
-  tertiary: '#ffb695'
-  on-tertiary: '#571f00'
-  tertiary-container: '#a44100'
-  on-tertiary-container: '#ffd2be'
+  surface: '#111415'
+  surface-dim: '#111415'
+  surface-bright: '#37393b'
+  surface-container-lowest: '#0c0f10'
+  surface-container-low: '#191c1d'
+  surface-container: '#1d2021'
+  surface-container-high: '#282a2c'
+  surface-container-highest: '#333536'
+  on-surface: '#e1e2e4'
+  on-surface-variant: '#c1c8c8'
+  inverse-surface: '#e1e2e4'
+  inverse-on-surface: '#2e3132'
+  outline: '#8c9293'
+  outline-variant: '#424849'
+  surface-tint: '#b1cbcf'
+  primary: '#ffffff'
+  on-primary: '#1c3437'
+  primary-container: '#cde7eb'
+  on-primary-container: '#50696c'
+  inverse-primary: '#4a6366'
+  secondary: '#b1cbd2'
+  on-secondary: '#1b343a'
+  secondary-container: '#324b51'
+  on-secondary-container: '#9fbac1'
+  tertiary: '#ffffff'
+  on-tertiary: '#343117'
+  tertiary-container: '#ebe3bd'
+  on-tertiary-container: '#6a6547'
   error: '#ffb4ab'
   on-error: '#690005'
   error-container: '#93000a'
   on-error-container: '#ffdad6'
-  primary-fixed: '#e2dfff'
-  primary-fixed-dim: '#c3c0ff'
-  on-primary-fixed: '#0f0069'
-  on-primary-fixed-variant: '#3323cc'
-  secondary-fixed: '#c9e6ff'
-  secondary-fixed-dim: '#89ceff'
-  on-secondary-fixed: '#001e2f'
-  on-secondary-fixed-variant: '#004c6e'
-  tertiary-fixed: '#ffdbcc'
-  tertiary-fixed-dim: '#ffb695'
-  on-tertiary-fixed: '#351000'
-  on-tertiary-fixed-variant: '#7b2f00'
-  background: '#131313'
-  on-background: '#e2e2e2'
-  surface-variant: '#353535'
+  primary-fixed: '#cde7eb'
+  primary-fixed-dim: '#b1cbcf'
+  on-primary-fixed: '#051f22'
+  on-primary-fixed-variant: '#324b4e'
+  secondary-fixed: '#cce7ef'
+  secondary-fixed-dim: '#b1cbd2'
+  on-secondary-fixed: '#041f24'
+  on-secondary-fixed-variant: '#324b51'
+  tertiary-fixed: '#ebe3bd'
+  tertiary-fixed-dim: '#cec7a3'
+  on-tertiary-fixed: '#1f1c05'
+  on-tertiary-fixed-variant: '#4b472b'
+  background: '#111415'
+  on-background: '#e1e2e4'
+  surface-variant: '#333536'
 typography:
-  display-lg:
-    fontFamily: Geist
-    fontSize: 72px
-    fontWeight: '700'
-    lineHeight: '1.1'
-    letterSpacing: -0.04em
   headline-lg:
     fontFamily: Geist
-    fontSize: 40px
-    fontWeight: '600'
-    lineHeight: '1.2'
+    fontSize: 48px
+    fontWeight: '700'
+    lineHeight: '1.1'
     letterSpacing: -0.02em
   headline-lg-mobile:
     fontFamily: Geist
     fontSize: 32px
-    fontWeight: '600'
+    fontWeight: '700'
     lineHeight: '1.2'
+    letterSpacing: -0.01em
   headline-md:
     fontFamily: Geist
     fontSize: 24px
     fontWeight: '600'
     lineHeight: '1.3'
-  body-lg:
-    fontFamily: Geist
-    fontSize: 18px
-    fontWeight: '400'
-    lineHeight: '1.6'
   body-md:
-    fontFamily: Geist
+    fontFamily: Hanken Grotesk
     fontSize: 16px
     fontWeight: '400'
     lineHeight: '1.6'
-  label-md:
-    fontFamily: JetBrains Mono
-    fontSize: 14px
-    fontWeight: '500'
-    lineHeight: '1.4'
-    letterSpacing: 0.05em
   label-sm:
     fontFamily: JetBrains Mono
     fontSize: 12px
     fontWeight: '500'
-    lineHeight: '1.4'
-    letterSpacing: 0.1em
+    lineHeight: '1'
+    letterSpacing: 0.05em
 spacing:
   unit: 4px
-  xs: 4px
-  sm: 8px
-  md: 16px
-  lg: 24px
-  xl: 40px
   gutter: 24px
-  margin-mobile: 16px
   margin-desktop: 64px
+  margin-mobile: 16px
+  container-max: 1440px
 ---
 
 ## Brand & Style
+The design system embodies a "Vivid Stark" aesthetic—a technical, architectural approach tailored for high-performance interfaces. It targets professionals who demand precision, clarity, and a sense of "cold" efficiency. 
 
-The design system is a cold, technical evolution of a high-contrast aesthetic. It targets a sophisticated, tech-forward audience that values precision and a focused, immersive environment. The personality is "Glacial Professionalism"—unapologetically sharp, quiet, and powerful.
-
-The style is a hybrid of **Minimalism** and **Technical Brutalism**. It utilizes a deep black foundation to eliminate visual noise, punctuated by razor-sharp typography and high-energy indigo accents. The emotional response is one of clarity and "cold" focus, mimicking the atmosphere of a high-performance terminal or a winter night in a modern metropolis.
+The style is a fusion of **Minimalism** and **Modern Corporate**, stripped of organic warmth. It utilizes deep ebony foundations contrasted with razor-sharp, crystalline accents. The emotional response is one of calm authority and absolute focus, evoking the atmosphere of a high-altitude winter night. Expect heavy whitespace used as a structural tool, perfectly balanced geometric shapes, and a complete absence of soft gradients or "friendly" roundedness.
 
 ## Colors
+This edition revolves around a "Deep Black" and "Arctic Blue" palette. 
 
-This design system utilizes a restricted, high-impact palette to maintain its "Winter" technical vibe.
-
-- **Primary (Deep Indigo):** Used for critical actions, active states, and primary branding. It provides the "glow" against the dark background.
-- **Secondary (Frost Blue):** Used for informational accents, secondary data points, and hover states. It provides a colder, lighter contrast to the Indigo.
-- **Surface (Deep Black):** The canvas is pure `#000000` or a slightly lifted `#0A0A0A` to ensure maximum contrast with white text.
-- **Typography:** Stark White (`#FFFFFF`) is mandatory for all primary headers to maintain the "Vivid Stark" lineage. Secondary text uses a muted slate to reduce eye strain without sacrificing legibility.
+- **Primary (Ice White):** #E0FBFF. Used for high-priority interactive states, primary buttons, and critical status indicators. It is sharp, cold, and carries a subtle blue tint to avoid the "paper white" look.
+- **Secondary (Arctic Blue):** #8FA9B0. A desaturated, metallic blue used for secondary actions, supporting text, and structural accents.
+- **Neutral (Deep Black):** #050708. The absolute foundation. Backgrounds are pure and ink-like to provide maximum contrast for the technical elements.
+- **Borders & Dividers:** Use #1A1D1F for a "carved" look that is barely visible but provides architectural structure.
 
 ## Typography
-
-Typography in the design system is engineered for technical precision. 
-
-- **Headlines & Body:** Use **Geist** for its clean, geometric, and developer-friendly aesthetic. Large display sizes should use tight tracking to emphasize the "stark" nature of the design.
-- **Labels & UI Metadata:** Use **JetBrains Mono** for small labels, buttons, and data points. The monospaced nature reinforces the technical, "winter lab" feel.
-- **Hierarchy:** Maintain a strict hierarchy. White text is reserved for headers and primary content; labels should use the indigo or frost blue colors when interactive, or secondary slate when static.
+Typography is treated as a technical instrument. 
+- **Headlines:** Set in **Geist** to emphasize its clinical, developer-centric precision. Use tight letter spacing for large headers to maintain a compact, architectural feel.
+- **Body:** **Hanken Grotesk** provides high readability while maintaining a contemporary, sharp edge.
+- **Technical/Labels:** **JetBrains Mono** is used for all metadata, labels, and small UI details to reinforce the system's "engineered" narrative. All labels should be uppercase with slight tracking to enhance clarity against the dark background.
 
 ## Layout & Spacing
-
-The design system employs a **Fluid Grid** with a mathematical 4px baseline. 
-
-- **Desktop:** 12-column grid with 24px gutters. Content should feel spacious with generous outer margins (64px) to emphasize the "void" of the black background.
-- **Mobile:** 4-column grid with 16px margins.
-- **Philosophy:** Spacing is used to group technical components tightly while separating major sections with significant white (black) space. This creates "islands of information" in a dark environment.
+The layout follows a **Fixed Grid** philosophy with generous margins to create an "isolated" look for content.
+- **Rhythm:** A 4px baseline grid ensures all elements align to a technical scale.
+- **Grid:** A 12-column system on desktop with 24px gutters. Elements should span columns aggressively—avoid centered, narrow content.
+- **Adaptation:** On mobile, margins shrink to 16px, and the grid collapses to a single column. Vertical spacing should increase slightly on mobile to prevent accidental "fat-finger" taps while maintaining the stark aesthetic.
 
 ## Elevation & Depth
-
-To maintain the stark, high-contrast vibe, this design system rejects traditional soft shadows.
-
-- **Tonal Layers:** Depth is created through surface lifting. The base is `#000000`, cards/containers are `#0A0A0A`, and hovering elements are `#141414`.
-- **Frost Borders:** Use 1px solid borders for all containers. The default border color is a very low-opacity white (`rgba(255, 255, 255, 0.1)`). 
-- **Active Glow:** Interactive elements do not rise; instead, they "ignite." Use a subtle, high-blur outer glow in Deep Indigo (`#4F46E5`) to indicate focus or active states, mimicking light reflecting off ice.
+Depth is conveyed through **Tonal Layers** and **Low-Contrast Outlines**, never through traditional shadows.
+- **Stacking:** Surface levels are defined by slight increases in lightness (e.g., Background #050708, Card Surface #0C0E0F).
+- **Glows:** Primary active elements (like a selected toggle or button) utilize a sharp, 1px "Ice White" border and an extremely subtle `accent_glow_hex` to simulate a cold LED emission.
+- **Glassmorphism:** Reserved only for persistent navigation bars. Use a high-blur (20px) background filter with a 10% opacity white tint to suggest a sheet of frosted ice.
 
 ## Shapes
-
-The design system utilizes **Sharp** edges (`0px` radius) for all primary UI elements. 
-
-This reinforces the cold, technical, and aggressive nature of the "Winter" aesthetic. There are no rounded corners on buttons, inputs, or cards. The only exception is for circular elements like avatars or status indicators, which must be perfect circles to contrast against the otherwise rectangular world.
+This design system uses **Sharp (0)** corners exclusively. Every button, input field, card, and modal is a perfect rectangle. This reinforces the architectural and technical "Winter" aesthetic, removing any perceived softness or approachability in favor of rigid structure.
 
 ## Components
-
-- **Buttons:** Primary buttons are solid Deep Indigo with White text (Geist Bold). Secondary buttons are Ghost style: Stark White 1px border with no fill. On hover, the ghost button gains a Deep Indigo background.
-- **Inputs:** Simple bottom-border only or 1px full border. Background should be slightly lighter than the page surface. Use JetBrains Mono for placeholder text.
-- **Chips:** Rectangular with a 1px Frost Blue border. Use for technical tags or categories.
-- **Cards:** No background fill (transparent) with a 1px `#1A1A1A` border. This makes the content feel like it's floating in the dark.
-- **Lists:** Separated by 1px horizontal lines (`rgba(255,255,255,0.05)`). Use the Indigo color for bullet points or icons to lead the eye.
-- **Data Visualization:** Use Frost Blue and Deep Indigo for all charts. Avoid warm colors (reds/oranges) unless indicating a critical system error.
+- **Buttons:** Primary buttons are solid `primary_color_hex` (Ice White) with `neutral_color_hex` text. Secondary buttons have a 1px border of `secondary_color_hex` with no fill.
+- **Chips:** Rectangular with `label-sm` typography. Used for tagging technical metadata. Backgrounds should be `border_subtle_hex`.
+- **Input Fields:** 1px border of `secondary_color_hex`. On focus, the border changes to `primary_color_hex` with a faint interior glow.
+- **Lists:** Separated by 1px horizontal lines (`border_subtle_hex`). Hover states trigger a subtle shift in background lightness to #0C0E0F.
+- **Checkboxes/Radio:** Sharp squares only. When active, they are filled with the Ice White primary color.
+- **Cards:** No shadows. Defined by a 1px `border_subtle_hex` or a slightly lighter background fill than the base canvas.
+- **Data Visualizations:** Use the Arctic Blue scale. Lines should be thin (1px) and razor-sharp.

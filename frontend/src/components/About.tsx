@@ -18,19 +18,19 @@ const MotionBox = motion(Box);
 const MotionHeading = motion(Heading);
 
 const values = [
-  { icon: FiCpu, label: 'AI-Native Development', color: 'brand.400' },
-  { icon: FiCode, label: 'Clean Architecture', color: 'accent.cyan' },
-  { icon: FiCloud, label: 'Cloud-First Thinking', color: 'accent.green' },
-  { icon: FiDatabase, label: 'Data-Driven Solutions', color: 'accent.pink' },
+  { icon: FiCpu, label: 'Event-Driven Systems', color: 'brand.400' },
+  { icon: FiCode, label: 'Full-Stack .NET & React', color: 'accent.cyan' },
+  { icon: FiCloud, label: 'Cloud & CI/CD Pipelines', color: 'accent.green' },
+  { icon: FiDatabase, label: 'Data & Analytics', color: 'accent.pink' },
 ];
 
 const highlights = [
-  'C# / .NET',
-  'Azure Cloud',
-  'React / Next.js',
-  'SQL / Relational DB',
-  'AI Integration',
-  'Agile / Scrum',
+  'C# / .NET 8',
+  'PostgreSQL / SQL',
+  'Azure / DevOps',
+  'React / TypeScript',
+  'Python Automation',
+  'Technical Leadership',
 ];
 
 export default function About() {
@@ -38,7 +38,7 @@ export default function About() {
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <Box as="section" id="about" py={{ base: 20, md: 28 }} position="relative">
+    <Box as="section" id="about" py={{ base: 20, md: 28 }} position="relative" overflow="hidden">
       {/* Decorative gradient */}
       <Box
         position="absolute"
@@ -86,7 +86,7 @@ export default function About() {
         >
           <Text as="span" color="whiteAlpha.900">Software Engineer.</Text>
           <br />
-          <Text as="span" className="gradient-text">AI-First Builder.</Text>
+          <Text as="span" className="gradient-text">Systems Builder.</Text>
         </MotionHeading>
 
         {/* Description */}
@@ -107,10 +107,7 @@ export default function About() {
               lineHeight="1.8"
               mb={6}
             >
-              Software Engineer with commercial and academic experience developing robust 
-              platforms utilizing C#, .NET, and relational SQL. Adept at designing intuitive 
-              user interfaces employing HTML, CSS, and JavaScript to streamline workflows and 
-              improve data accessibility.
+              I am a motivated software engineer with experience in application development and technical support. I have led a full-stack development team and successfully delivered projects while maintaining high standards of quality and collaboration.
             </Text>
             <Text
               fontSize={{ base: 'md', md: 'lg' }}
@@ -118,11 +115,7 @@ export default function About() {
               lineHeight="1.8"
               mb={6}
             >
-              Capable of deploying highly available cloud architectures via Azure and dedicated 
-              to continuous improvement within agile technical teams. What sets me apart is my 
-              <Text as="span" color="brand.300" fontWeight="600"> AI-native approach</Text> — 
-              I leverage AI at every stage, from design and development to testing and deployment, 
-              making every workflow faster, smarter, and more efficient.
+              I have hands-on experience in building event-driven systems, optimizing database queries, and setting up automated CI/CD pipelines. What sets me apart is my ability to bridge software design with operational efficiency, making every project faster, smarter, and more robust.
             </Text>
 
             {/* Highlight tags */}

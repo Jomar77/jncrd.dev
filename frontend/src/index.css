@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700;800;900&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap');
 
 :root {
   /* Fonts */
@@ -73,7 +73,7 @@
 .theme-winter {
   /* Fonts */
   --font-heading: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-body: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Border Radii (Stark sharp edges) */
@@ -85,49 +85,49 @@
   --border-radius-btn: 0px;
 
   /* Winter Palette (Vivid Stark: Winter Edition) */
-  --brand-50: #e2dfff;              /* primary-fixed */
-  --brand-100: #dad7ff;             /* on-primary-container */
-  --brand-200: #c3c0ff;             /* primary-fixed-dim */
-  --brand-300: #c3c0ff;             /* primary (accent text) */
-  --brand-400: #4d44e3;             /* inverse-primary */
-  --brand-500: #4f46e5;             /* primary-container (main indigo brand) */
-  --brand-600: #3323cc;             /* on-primary-fixed-variant */
-  --brand-700: #1d00a5;             /* on-primary */
-  --brand-800: #0f0069;             /* on-primary-fixed */
-  --brand-900: #0e0e0e;             /* lowest container */
+  --brand-50: #cde7eb;              /* primary-fixed */
+  --brand-100: #50696c;             /* on-primary-container */
+  --brand-200: #b1cbcf;             /* primary-fixed-dim */
+  --brand-300: #ffffff;             /* primary (accent text) */
+  --brand-400: #4a6366;             /* inverse-primary */
+  --brand-500: #cde7eb;             /* primary-container (main ice/light blue brand) */
+  --brand-600: #324b4e;             /* on-primary-fixed-variant */
+  --brand-700: #1c3437;             /* on-primary */
+  --brand-800: #051f22;             /* on-primary-fixed */
+  --brand-900: #0c0f10;             /* lowest container */
 
-  --accent-cyan: #89ceff;           /* secondary / frost blue */
-  --accent-pink: #ffb695;           /* tertiary / peach-orange */
-  --accent-green: #c7c4d8;          /* on-surface-variant / ice grey */
-  --accent-orange: #ffb695;         /* tertiary / peach-orange */
+  --accent-cyan: #b1cbd2;           /* secondary / arctic blue */
+  --accent-pink: #cec7a3;           /* tertiary / pale gold */
+  --accent-green: #c1c8c8;          /* on-surface-variant / ice grey */
+  --accent-orange: #cec7a3;         /* tertiary / pale gold */
 
-  --surface-dark: #131313;          /* background / surface */
-  --surface-card: #1f1f1f;          /* surface-container */
-  --surface-card-hover: #2a2a2a;    /* surface-container-high */
-  --surface-border: #464555;        /* outline-variant */
-  --surface-border-light: #918fa1;  /* outline */
+  --surface-dark: #111415;          /* background / surface */
+  --surface-card: #1d2021;          /* surface-container */
+  --surface-card-hover: #282a2c;    /* surface-container-high */
+  --surface-border: #424849;        /* outline-variant */
+  --surface-border-light: #8c9293;  /* outline */
 
   /* Selection and Gradients */
-  --selection-bg: rgba(79, 70, 229, 0.4);
-  --gradient-start: #4f46e5;        /* deep indigo */
-  --gradient-end: #89ceff;          /* frost blue */
+  --selection-bg: rgba(205, 231, 235, 0.3);
+  --gradient-start: #4a6366;        /* deep arctic slate */
+  --gradient-end: #b1cbd2;          /* arctic blue */
 
-  /* Glows (Active Glow in deep indigo) */
-  --glow-primary: rgba(79, 70, 229, 0.4);
-  --glow-primary-dim: rgba(79, 70, 229, 0.15);
-  --glow-secondary: rgba(137, 206, 255, 0.4);
-  --glow-secondary-dim: rgba(137, 206, 255, 0.15);
+  /* Glows */
+  --glow-primary: rgba(205, 231, 235, 0.4);
+  --glow-primary-dim: rgba(205, 231, 235, 0.15);
+  --glow-secondary: rgba(177, 203, 210, 0.4);
+  --glow-secondary-dim: rgba(177, 203, 210, 0.15);
 
   /* Inputs and Buttons */
-  --input-border: rgba(79, 70, 229, 0.4);
-  --input-focus-border: #4f46e5;
-  --input-focus-shadow: rgba(79, 70, 229, 0.2);
+  --input-border: rgba(177, 203, 210, 0.4);
+  --input-focus-border: #b1cbd2;
+  --input-focus-shadow: rgba(177, 203, 210, 0.2);
 
   /* Chat Bubbles */
-  --chat-user-bg: rgba(79, 70, 229, 0.25);
-  --chat-user-border: rgba(79, 70, 229, 0.4);
-  --chat-ai-bg: rgba(137, 206, 255, 0.1);
-  --chat-ai-border: rgba(137, 206, 255, 0.2);
+  --chat-user-bg: rgba(205, 231, 235, 0.15);
+  --chat-user-border: rgba(205, 231, 235, 0.3);
+  --chat-ai-bg: rgba(177, 203, 210, 0.1);
+  --chat-ai-border: rgba(177, 203, 210, 0.2);
 }
 
 /* Spring Theme Placeholder (September - November) */
@@ -263,6 +263,11 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 html {

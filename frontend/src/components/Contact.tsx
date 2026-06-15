@@ -19,7 +19,6 @@ import {
   FiMail,
   FiArrowUpRight,
   FiMapPin,
-  FiHeart,
 } from 'react-icons/fi';
 
 const MotionBox = motion(Box);
@@ -34,7 +33,7 @@ const socialLinks = [
   {
     label: 'LinkedIn',
     icon: FiLinkedin,
-    href: 'https://linkedin.com/in/jomar',
+    href: 'https://www.linkedin.com/in/jomnacorda/',
     color: '#0A66C2',
   },
   {
@@ -50,103 +49,93 @@ export default function Contact() {
   const isInView = useInView(ref, { once: true, margin: '-80px' });
 
   return (
-    <Box as="footer" id="contact" py={{ base: 20, md: 28 }} position="relative">
-      {/* Top gradient line */}
-      <Box
-        h="1px"
-        bgGradient="linear(to-r, transparent, brand.500, accent.cyan, transparent)"
-        mb={{ base: 16, md: 24 }}
-      />
-
-      <Container maxW="container.xl" ref={ref}>
+    <Box
+      id="contact"
+      ref={ref}
+      py={{ base: 20, md: 28 }}
+      position="relative"
+      bg="rgba(10, 10, 10, 0.3)"
+    >
+      <Container maxW="container.xl">
         <Flex
-          direction={{ base: 'column', lg: 'row' }}
+          direction={{ base: 'column', md: 'row' }}
           justify="space-between"
-          gap={{ base: 12, lg: 16 }}
+          gap={{ base: 12, md: 8 }}
         >
-          {/* Left: CTA */}
+          {/* Left Side */}
           <MotionBox
-            flex="1"
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.6 }}
+            maxW={{ base: 'full', md: '500px' }}
           >
-            <Heading
-              as="h2"
-              fontSize={{ base: '4xl', md: '6xl', lg: '7xl' }}
-              fontWeight="800"
-              lineHeight="1.05"
-              mb={6}
-            >
-              Let's build
-              <br />
-              <Text as="span" className="gradient-text">
-                something great.
-              </Text>
-            </Heading>
-            <Text
-              fontSize={{ base: 'md', md: 'lg' }}
-              color="whiteAlpha.600"
-              maxW="md"
-              lineHeight="1.7"
-              mb={8}
-            >
-              I'm always interested in new opportunities, collaborations, or 
-              just having a conversation about technology and AI. Let's connect.
-            </Text>
-
-            <Link
-              href="mailto:hello@jncrd.dev"
-              isExternal
-              _hover={{ textDecoration: 'none' }}
-            >
-              <MotionBox
-                display="inline-flex"
-                alignItems="center"
-                gap={3}
-                px={8}
-                py={4}
-                bg="brand.500"
-                borderRadius="2xl"
-                fontWeight="600"
-                fontSize="lg"
-                color="white"
-                className="glow-purple"
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.98 }}
-                cursor="pointer"
+            <VStack align="start" spacing={6}>
+              <Heading
+                as="h2"
+                size="2xl"
+                fontWeight="800"
+                letterSpacing="-0.03em"
+                className="gradient-text"
               >
-                Get in touch
-                <FiArrowUpRight />
-              </MotionBox>
-            </Link>
+                Let's Connect.
+              </Heading>
+              <Text fontSize="lg" color="whiteAlpha.700" lineHeight="1.6">
+                Have an interesting opportunity, a project idea, or just want to
+                say hello? Feel free to reach out. I'm always open to discussing
+                new work and creative collaborations.
+              </Text>
+            </VStack>
           </MotionBox>
 
-          {/* Right: Links & Info */}
+          {/* Right Side - Links */}
           <MotionBox
             initial={{ opacity: 0, y: 30 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.7, delay: 0.2 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            w={{ base: 'full', md: 'auto' }}
           >
-            <VStack align={{ base: 'start', lg: 'end' }} spacing={6}>
-              <VStack align={{ base: 'start', lg: 'end' }} spacing={3}>
-                <Text fontSize="sm" fontWeight="600" color="whiteAlpha.500" textTransform="uppercase" letterSpacing="widest">
-                  Connect
-                </Text>
+            <VStack align="start" spacing={8}>
+              <Text
+                fontSize="xs"
+                fontWeight="700"
+                textTransform="uppercase"
+                letterSpacing="0.2em"
+                color="brand.400"
+              >
+                Reach Me At
+              </Text>
+              
+              <VStack align="start" spacing={4} w="full">
                 {socialLinks.map((link) => (
                   <Link
                     key={link.label}
                     href={link.href}
                     isExternal
+                    w="full"
+                    role="group"
                     _hover={{ textDecoration: 'none' }}
                   >
                     <HStack
-                      spacing={3}
-                      _hover={{ color: 'brand.300', transform: 'translateX(-4px)' }}
-                      transition="all 0.2s"
-                      color="whiteAlpha.800"
+                      spacing={4}
+                      p={4}
+                      borderRadius="xl"
+                      bg="rgba(255, 255, 255, 0.02)"
+                      border="1px solid"
+                      borderColor="surface.border"
+                      _groupHover={{
+                        bg: 'rgba(255, 255, 255, 0.05)',
+                        borderColor: 'whiteAlpha.300',
+                        transform: 'translateX(4px)'
+                      }}
+                      transition="all 0.2s cubic-bezier(0.16, 1, 0.3, 1)"
                     >
-                      <Icon as={link.icon} boxSize={5} />
+                      <Icon
+                        as={link.icon}
+                        boxSize={5}
+                        color={link.color}
+                        _groupHover={{ scale: 1.1 }}
+                        transition="transform 0.2s"
+                      />
                       <Text fontSize="lg" fontWeight="500">
                         {link.label}
                       </Text>
@@ -178,11 +167,6 @@ export default function Contact() {
           <Text fontSize="sm" color="whiteAlpha.400">
             © {new Date().getFullYear()} Jomar. All rights reserved.
           </Text>
-          <HStack spacing={1} color="whiteAlpha.400">
-            <Text fontSize="sm">Built with</Text>
-            <Icon as={FiHeart} color="accent.pink" boxSize={3} />
-            <Text fontSize="sm">and AI</Text>
-          </HStack>
         </Flex>
       </Container>
     </Box>

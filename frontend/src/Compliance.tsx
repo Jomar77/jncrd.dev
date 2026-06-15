@@ -23,6 +23,7 @@ export default function Compliance() {
           <Text>
             We use a One-Time Password (OTP) system sent to your email to verify your identity and prevent spam or abuse of the AI service. 
             Your email is securely stored in our database and will not be sold or shared with third-party advertisers.
+            For details on our compliance with anti-spam legislation and protection against email harvesting, please read our dedicated <Link href="/otp-compliance" color="brand.400" textDecoration="underline">OTP & Anti-Harvesting Compliance Policy</Link>.
           </Text>
 
           <Text fontSize="lg" fontWeight="bold">Chat Logging & Evaluations</Text>

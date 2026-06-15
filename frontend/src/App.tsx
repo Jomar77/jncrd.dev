@@ -11,6 +11,7 @@ import Projects from './components/Projects';
 import TechStack from './components/TechStack';
 import Contact from './components/Contact';
 import Compliance from './Compliance';
+import OTPCompliance from './OTPCompliance';
 
 
 function Home() {
@@ -55,6 +56,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/compliance" element={<Compliance />} />
+        <Route path="/otp-compliance" element={<OTPCompliance />} />
       </Routes>
     </BrowserRouter>
   );
