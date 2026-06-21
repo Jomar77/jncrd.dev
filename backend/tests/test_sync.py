@@ -3,7 +3,9 @@ import hmac
 import hashlib
 import json
 
-def test_sync_resume_missing_headers(client):
+def test_sync_resume_missing_headers(client, monkeypatch):
+    from backend.routers import sync
+    monkeypatch.setattr(sync, "WEBHOOK_SECRET", "testsecret")
     response = client.post("/api/sync/resume", json={"version": 1})
     assert response.status_code == 401
 

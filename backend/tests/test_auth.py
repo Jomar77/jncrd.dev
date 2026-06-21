@@ -30,3 +30,31 @@ def test_verify_otp_invalid(client):
     response = client.post("/api/auth/verify-otp", json={"email": "test@example.com", "otp_code": "000000"})
     assert response.status_code == 400
     assert response.json()["detail"] == "Invalid OTP"
+
+def test_verify_otp_lockout(client):
+    # Request OTP
+    client.post("/api/auth/request-otp", json={"email": "lockout@example.com"})
+
+    from backend.tests.conftest import TestingSessionLocal
+    db = TestingSessionLocal()
+    otp_record = db.query(OTPRequest).filter(OTPRequest.email == "lockout@example.com").first()
+    correct_otp = otp_record.otp_code
+    db.close()
+
+    # Fail 4 times
+    for _ in range(4):
+        response = client.post("/api/auth/verify-otp", json={"email": "lockout@example.com", "otp_code": "000000"})
+        assert response.status_code == 400
+        assert response.json()["detail"] == "Invalid OTP"
+
+    # 5th failure should trigger lockout
+    response = client.post("/api/auth/verify-otp", json={"email": "lockout@example.com", "otp_code": "000000"})
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Too many failed attempts. Please request a new OTP."
+
+    # Correct OTP should now fail because it's locked out / marked as used
+    response = client.post("/api/auth/verify-otp", json={"email": "lockout@example.com", "otp_code": correct_otp})
+    assert response.status_code == 400
+    # Since it is marked is_used=True, it will either be "No active OTP found" or "Too many failed attempts" (depending on DB query filter)
+    # The filter has is_used == False, so "No active OTP found" will be raised.
+    assert response.json()["detail"] == "No active OTP found"

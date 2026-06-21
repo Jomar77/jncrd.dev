@@ -20,6 +20,7 @@ class OTPRequest(Base):
     otp_code = Column(String)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_used = Column(Boolean, default=False)
+    failed_attempts = Column(Integer, default=0, nullable=False)
 
 class DailyUsage(Base):
     __tablename__ = "chatbot_daily_usage"
