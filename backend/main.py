@@ -1,33 +1,37 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.concurrency import run_in_threadpool
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-
+from alembic.config import Config
+from alembic import command
 
 from .database import engine, Base
 from .limiter import limiter
 from .routers import auth, chat, sync
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Run database migrations (Alembic) on startup in a threadpool to prevent blocking the event loop
+    try:
+        backend_dir = os.path.dirname(os.path.abspath(__file__))
+        ini_path = os.path.join(backend_dir, "alembic.ini")
+        alembic_cfg = Config(ini_path)
+        alembic_cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
+        
+        # Run upgrade synchronously in threadpool
+        await run_in_threadpool(command.upgrade, alembic_cfg, "head")
+        print("Database migrations applied successfully via lifespan startup.")
+    except Exception as e:
+        print(f"Database migration failed via lifespan: {e}. Falling back to create_all.")
+        await run_in_threadpool(Base.metadata.create_all, bind=engine)
+    yield
 
-app = FastAPI(title="Jomar Resume AI Chat")
+app = FastAPI(title="Jomar Resume AI Chat", lifespan=lifespan)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
-
-# Run database migrations (Alembic)
-from alembic.config import Config
-from alembic import command
-
-try:
-    backend_dir = os.path.dirname(os.path.abspath(__file__))
-    ini_path = os.path.join(backend_dir, "alembic.ini")
-    alembic_cfg = Config(ini_path)
-    alembic_cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
-    command.upgrade(alembic_cfg, "head")
-    print("Database migrations applied successfully.")
-except Exception as e:
-    print(f"Database migration failed: {e}. Falling back to create_all.")
-    Base.metadata.create_all(bind=engine)
 
 # Setup CORS
 origins = [
