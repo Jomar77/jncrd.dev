@@ -25,6 +25,7 @@ const projects = [
     tags: ['Event-Driven Architecture', 'SMS Webhooks', 'Cloud Backend', 'C# / .NET'],
     accent: 'brand.400',
     gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(34,211,238,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Python Automation',
@@ -33,6 +34,7 @@ const projects = [
     tags: ['Python', 'Automation', 'Streak Sync'],
     accent: 'accent.cyan',
     gradient: 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(52,211,153,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Client Portfolio & User Manual',
@@ -41,6 +43,7 @@ const projects = [
     tags: ['Technical Documentation', 'User Manual', 'Web Design'],
     accent: 'accent.green',
     gradient: 'linear-gradient(135deg, rgba(52,211,153,0.2), rgba(251,146,60,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Enterprise Network Security & Design',
@@ -49,6 +52,7 @@ const projects = [
     tags: ['Cisco Packet Tracer', 'VLANs', 'IPSec', 'Security'],
     accent: 'accent.orange',
     gradient: 'linear-gradient(135deg, rgba(251,146,60,0.2), rgba(244,114,182,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Handwritten Number Recognition',
@@ -57,6 +61,7 @@ const projects = [
     tags: ['TensorFlow', 'Keras', 'CNNs', 'Python'],
     accent: 'accent.pink',
     gradient: 'linear-gradient(135deg, rgba(244,114,182,0.2), rgba(124,58,237,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Tunisia House Price Predictor',
@@ -65,6 +70,7 @@ const projects = [
     tags: ['Machine Learning', 'Regression', 'Python'],
     accent: 'brand.300',
     gradient: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(34,211,238,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
   {
     title: 'Text Summarization Tool',
@@ -73,6 +79,7 @@ const projects = [
     tags: ['Python', 'BERT', 'TF-IDF', 'NLP'],
     accent: 'brand.400',
     gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(52,211,153,0.1))',
+    githubUrl: 'https://github.com/Jomar77',
   },
 ];
 
@@ -138,6 +145,7 @@ export default function Projects() {
           {projects.map((project, i) => (
             <MotionBox
               key={project.title}
+              role="group"
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.5, delay: 0.2 + i * 0.08 }}
@@ -158,7 +166,27 @@ export default function Projects() {
               {/* Top accent gradient bar */}
               <Box h="3px" bg={project.gradient} />
 
-              <Box p={6}>
+              <Box p={6} position="relative">
+                {/* GitHub external link — visible on card hover */}
+                {project.githubUrl && (
+                  <Box
+                    as="a"
+                    href={project.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                    position="absolute"
+                    top={4}
+                    right={4}
+                    opacity={0}
+                    _groupHover={{ opacity: 1 }}
+                    transition="opacity 0.2s"
+                    color="whiteAlpha.600"
+                    _hover={{ color: 'brand.400' }}
+                  >
+                    <FiExternalLink size={16} />
+                  </Box>
+                )}
                 {/* Title with accent dot */}
                 <HStack mb={3} spacing={3}>
                   <Box w="10px" h="30px" bg={project.accent} borderRadius="sm" />

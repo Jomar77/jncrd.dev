@@ -18,6 +18,26 @@ const MotionBox = motion(Box);
 
 const experiences = [
   {
+    period: '2022 – 2023',
+    company: 'Freelance & Academic Projects',
+    role: 'Full-Stack Developer',
+    points: [
+      'Delivered a client portfolio website (Poet Travelling) with a customized User Manual, achieving an 80% adoption rate and reducing client support inquiries by 20%.',
+      'Built a Python-based automation system to manage social media streak maintenance tasks, reducing manual effort by 60%.',
+      'Designed and simulated a secure enterprise network in Cisco Packet Tracer, implementing VLANs, IPSec tunnels, and IP filtering for a university capstone project.',
+    ],
+  },
+  {
+    period: '2021 – 2022',
+    company: 'Self-Directed Learning',
+    role: 'ML & Data Engineering',
+    points: [
+      'Developed and deployed a deep learning digit-recognition model using TensorFlow and Keras (CNN architecture on MNIST dataset).',
+      'Built a regression-based house price predictor trained on 1,000+ real estate listings, deployed to a public inference endpoint.',
+      'Engineered an NLP text summarization pipeline using BERT and TF-IDF architectures to generate concise summaries from large documents.',
+    ],
+  },
+  {
     period: '2023 – Present',
     company: 'Southern Institute of Technology',
     role: 'Support Engineer',
