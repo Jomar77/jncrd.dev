@@ -14,18 +14,20 @@ app = FastAPI(title="Jomar Resume AI Chat")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# Create database tables
-Base.metadata.create_all(bind=engine)
+# Run database migrations (Alembic)
+from alembic.config import Config
+from alembic import command
 
-# Ensure failed_attempts column exists on chatbot_otps
-from sqlalchemy import text
-with engine.connect() as conn:
-    try:
-        conn.execute(text("ALTER TABLE chatbot_otps ADD COLUMN failed_attempts INTEGER DEFAULT 0 NOT NULL;"))
-        conn.commit()
-    except Exception as e:
-        # Ignore if column already exists or ALTER table fails
-        pass
+try:
+    backend_dir = os.path.dirname(os.path.abspath(__file__))
+    ini_path = os.path.join(backend_dir, "alembic.ini")
+    alembic_cfg = Config(ini_path)
+    alembic_cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
+    command.upgrade(alembic_cfg, "head")
+    print("Database migrations applied successfully.")
+except Exception as e:
+    print(f"Database migration failed: {e}. Falling back to create_all.")
+    Base.metadata.create_all(bind=engine)
 
 # Setup CORS
 origins = [
