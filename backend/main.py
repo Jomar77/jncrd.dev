@@ -54,6 +54,13 @@ app.include_router(sync.router, prefix="/api")
 # Apply global rate limit to all endpoints
 # Note: slowapi requires limits to be set per-endpoint. We will enforce it there if needed.
 
+@app.get("/api")
+@app.get("/api/")
+@app.get("/api/health")
+@limiter.limit("20/minute")
+def health_check(request: Request):
+    return {"status": "ok", "message": "API is running."}
+
 @app.get("/")
 @limiter.limit("20/minute")
 def root(request: Request):
