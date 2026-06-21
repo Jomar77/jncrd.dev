@@ -1,8 +1,7 @@
 import json
 from typing import List, Optional
 from pydantic import BaseModel
-from sqlalchemy import create_engine, text
-from .rag_engine import vectorstore, DATABASE_URL, COLLECTION_NAME
+from .rag_engine import vectorstore
 
 class ProfileDto(BaseModel):
     name: str
@@ -59,15 +58,8 @@ class ResumeSyncPayload(BaseModel):
 
 def clear_collection():
     """Deletes all embeddings for the configured collection to make way for the new sync."""
-    engine = create_engine(DATABASE_URL)
-    with engine.begin() as conn:
-        conn.execute(
-            text("""
-                DELETE FROM langchain_pg_embedding 
-                WHERE collection_id = (SELECT uuid FROM langchain_pg_collection WHERE name = :name)
-            """),
-            {"name": COLLECTION_NAME}
-        )
+    vectorstore.delete_collection()
+    vectorstore.create_collection()
 
 def process_and_embed_resume(payload: ResumeSyncPayload):
     """Chunks the resume data and embeds it into PGVector."""

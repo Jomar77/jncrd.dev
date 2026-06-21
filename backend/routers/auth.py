@@ -62,11 +62,26 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
         raise HTTPException(status_code=400, detail="No active OTP found")
 
     # Check expiration (e.g., 10 mins)
+    otp_created = otp_record.created_at
+    if otp_created.tzinfo is None:
+        otp_created = otp_created.replace(tzinfo=timezone.utc)
     now_utc = datetime.now(timezone.utc)
-    if (now_utc - otp_record.created_at).total_seconds() > 600:
+    if (now_utc - otp_created).total_seconds() > 600:
         raise HTTPException(status_code=400, detail="OTP expired")
 
+    # Check for brute-force lockout
+    if otp_record.failed_attempts >= 5:
+        otp_record.is_used = True
+        db.commit()
+        raise HTTPException(status_code=400, detail="Too many failed attempts. Please request a new OTP.")
+
     if otp_record.otp_code != req.otp_code:
+        otp_record.failed_attempts += 1
+        db.commit()
+        if otp_record.failed_attempts >= 5:
+            otp_record.is_used = True
+            db.commit()
+            raise HTTPException(status_code=400, detail="Too many failed attempts. Please request a new OTP.")
         raise HTTPException(status_code=400, detail="Invalid OTP")
 
     # Mark as used

@@ -17,6 +17,16 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # Create database tables
 Base.metadata.create_all(bind=engine)
 
+# Ensure failed_attempts column exists on chatbot_otps
+from sqlalchemy import text
+with engine.connect() as conn:
+    try:
+        conn.execute(text("ALTER TABLE chatbot_otps ADD COLUMN failed_attempts INTEGER DEFAULT 0 NOT NULL;"))
+        conn.commit()
+    except Exception as e:
+        # Ignore if column already exists or ALTER table fails
+        pass
+
 # Setup CORS
 origins = [
     "http://localhost:5173", # Vite default
