@@ -134,12 +134,10 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const [isTyping, setIsTyping] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
 
-  // Bot running mode configuration
-  // - Defaults to true in development (local dev) or if explicitly requested via env variable
-  // - Bypassed in automated test environments or when explicitly set to 'false'
-  const FORCE_BACKUP_BOT =
-    import.meta.env.VITE_USE_BACKUP_BOT === 'true' ||
-    (import.meta.env.VITE_USE_BACKUP_BOT !== 'false' && !navigator.webdriver && !window.location.search.includes('testMode=true'));
+  // FORCE_BACKUP_BOT: explicit override wins; otherwise default to false (real AI)
+  // IMPORTANT: Do NOT use !== 'false' here — that makes it true when the var is unset,
+  // which breaks production visitors by sending them to backup mode silently.
+  const FORCE_BACKUP_BOT = import.meta.env.VITE_USE_BACKUP_BOT === 'true';
 
   const [isBackendDown, setIsBackendDown] = useState(FORCE_BACKUP_BOT);
 
@@ -232,7 +230,9 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const handleSend = async (text?: string) => {
     const message = text || input.trim();
     if (!message) return;
-    if (!isBackendDown && !FORCE_BACKUP_BOT && questionsRemaining <= 0) return;
+    // Guard: block send only when using real AI AND questions exhausted
+    // (when isBackendDown/backup mode, questions are unlimited)
+    if (!FORCE_BACKUP_BOT && !isBackendDown && questionsRemaining <= 0) return;
 
     if (!isVerified) {
         toast({ title: "Verification Required", description: "Please enter your email below to chat.", status: "warning" });
