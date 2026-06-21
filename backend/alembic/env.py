@@ -11,9 +11,14 @@ config = context.config
 
 import sys
 import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-from config import settings
-from database import Base
+# Add the directory containing the 'backend' package to sys.path
+backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+parent_dir = os.path.dirname(backend_dir)
+sys.path.insert(0, parent_dir)
+
+from backend.config import settings
+from backend.database import Base
+from backend import models
 
 config.set_main_option("sqlalchemy.url", settings.database_url)
 
