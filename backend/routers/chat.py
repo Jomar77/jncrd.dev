@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 import os
+import tiktoken
 
 from .. import models, schemas
 from ..database import get_db
@@ -10,6 +11,30 @@ from ..limiter import limiter
 from ..auth_utils import verify_token
 
 router = APIRouter(prefix="/chat", tags=["chat"])
+
+def estimate_cost_cents(question: str, answer: str) -> float:
+    """Estimate OpenAI API cost in cents using tiktoken.
+    
+    Models used:
+    - text-embedding-3-small: $0.00002/1K tokens (embedding the question)
+    - gpt-3.5-turbo: $0.0005/1K input, $0.0015/1K output tokens
+    
+    Note: This estimates the question as both the embedding input and
+    a portion of the LLM input. The retrieved context adds ~500 tokens
+    overhead which we account for with a fixed buffer.
+    """
+    try:
+        enc = tiktoken.encoding_for_model("gpt-3.5-turbo")
+        input_tokens = len(enc.encode(question)) + 500  # +500 for retrieved context + system prompt
+        output_tokens = len(enc.encode(answer))
+        embedding_tokens = len(enc.encode(question))
+
+        embedding_cost = (embedding_tokens / 1000) * 0.002   # text-embedding-3-small
+        llm_input_cost = (input_tokens / 1000) * 0.05         # gpt-3.5-turbo input
+        llm_output_cost = (output_tokens / 1000) * 0.15       # gpt-3.5-turbo output
+        return round(embedding_cost + llm_input_cost + llm_output_cost, 4)
+    except Exception:
+        return 0.2  # safe fallback if tiktoken fails
 
 # Max OpenAI cost per day in cents
 MAX_DAILY_CENTS = 50.0
@@ -55,8 +80,8 @@ async def ask_question(
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"AI Error: {str(e)}")
 
-    # 4. Estimate cost (Roughly 0.2 cents per query for testing)
-    estimated_cost = 0.2
+    # 4. Calculate real cost based on token usage
+    estimated_cost = estimate_cost_cents(req.question, answer)
 
     # 5. Update limits
     visitor.questions_asked += 1

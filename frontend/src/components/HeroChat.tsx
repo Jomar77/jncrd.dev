@@ -3,7 +3,8 @@ import {
   Box, Flex, Input, Text, VStack, HStack, IconButton, Avatar, Container, Heading, Badge, Tooltip, Button, Spinner, useToast
 } from '@chakra-ui/react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSend, FiArrowDown, FiTerminal, FiMail, FiLock, FiCheck } from 'react-icons/fi';
+import { FiSend, FiArrowDown, FiTerminal, FiMail, FiCheck } from 'react-icons/fi';
+import { useAuth } from '../hooks/useAuth';
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -88,8 +89,8 @@ const backupBotResponses: BackupBotResponse[] = [
     response: "Here are some of Jomar's featured projects:\n\n• **Retail Restock Agent**: An event-driven architecture (EDA) to process real-time inventory updates by integrating SMS webhooks with a centralized, stateless cloud backend (C# / .NET, SMS webhooks).\n• **Python Automation**: Automated social media engagement tasks (TikTok streak automation) to maintain 100% streak, decreasing manual tasks by 60% (Python).\n• **Client Portfolio & User Manual**: Designed and developed a client portfolio including a customized User Manual (Poet Travelling) that yielded an 80% use rate and reduced inquiries by 20%.\n• **Enterprise Network Security & Design**: Simulated a secure corporate environment in Cisco Packet Tracer, implementing VLANs, IPSec tunnels, and IP filtering to secure traffic and optimize routing."
   },
   {
-    keywords: ['experience', 'job', 'work', 'history', 'career', 'employment', 'briscoe', 'sit', 'electoral', 'microgreens'],
-    response: "Jomar's career history demonstrates strong engineering and technical support expertise:\n\n• **Sales Assistant at Briscoe Group Limited (2024 – Present)**: Managed 10+ inbound customer calls, navigated inventory using SAP Weaver, and served as a technical point of contact for digital kiosk systems.\n• **Casual Library Staff at Southern Institute of Technology (2023 – Present)**: Resolved 90% of student and staff hardware/software issues and managed database queries of 5,000+ materials.\n• **Vote Counter at Electoral Commission (2023)**: Counted thousands of votes and verified election results with high accuracy.\n• **R&D Intern at Nama Microgreens (2022)**: Conducted SWOT and Porter's analysis, and developed a Smart Event Booking System web app leading a full-stack team."
+    keywords: ['experience', 'job', 'work', 'history', 'career', 'employment', 'sit', 'support', 'engineer', 'resume'],
+    response: "Jomar's career history includes technical support engineering:\n\n• **Support Engineer at Southern Institute of Technology (2023 – Present)**: Resolved 90% of student and staff hardware/software issues, managed database queries of 5,000+ materials, and supported campus-wide users with network access and hardware setups.\n\nYou can download his full resume here: [Download Resume](/resume.pdf)"
   },
   {
     keywords: ['ai', 'chatbot', 'openai', 'native', 'prompt', 'rag', 'llm', 'copilot'],
@@ -132,30 +133,37 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
-  
-  // Auth state
-  const [email, setEmail] = useState('');
-  const [otpSent, setOtpSent] = useState(false);
-  const [otpCode, setOtpCode] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
-  const [token, setToken] = useState<string | null>(null);
-  const [isAuthLoading, setIsAuthLoading] = useState(false);
-  const [questionsRemaining, setQuestionsRemaining] = useState(3);
 
-  // Bot running mode configuration
-  // - Defaults to true in development (local dev) or if explicitly requested via env variable
-  // - Bypassed in automated test environments or when explicitly set to 'false'
-  const FORCE_BACKUP_BOT = 
-    import.meta.env.VITE_USE_BACKUP_BOT === 'true' ||
-    (import.meta.env.VITE_USE_BACKUP_BOT !== 'false' && !navigator.webdriver && !window.location.search.includes('testMode=true'));
+  // FORCE_BACKUP_BOT: explicit override wins; otherwise default to false (real AI)
+  // IMPORTANT: Do NOT use !== 'false' here — that makes it true when the var is unset,
+  // which breaks production visitors by sending them to backup mode silently.
+  const FORCE_BACKUP_BOT = import.meta.env.VITE_USE_BACKUP_BOT === 'true';
 
   const [isBackendDown, setIsBackendDown] = useState(FORCE_BACKUP_BOT);
-  
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const toast = useToast();
 
-  const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
+
+  // Auth state — persisted to localStorage via the hook
+  const {
+    email,
+    setEmail,
+    otpSent,
+    otpCode,
+    setOtpCode,
+    isVerified,
+    setIsVerified,
+    token,
+    questionsRemaining,
+    setQuestionsRemaining,
+    isAuthLoading,
+    escalateToBackupMode,
+    handleRequestOtp,
+    handleVerifyOtp,
+  } = useAuth(API_URL);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -164,7 +172,8 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   // Check backend availability on load
   useEffect(() => {
     if (FORCE_BACKUP_BOT) {
-      setIsVerified(true);
+      // Backup mode — mark as verified ephemerally (not persisted)
+      escalateToBackupMode();
       return;
     }
 
@@ -172,95 +181,58 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
       try {
         const res = await fetch(`${API_URL}/`);
         if (!res.ok) {
-          throw new Error("Backend responded with error status");
+          throw new Error('Backend responded with error status');
         }
         setIsBackendDown(false);
       } catch (err) {
-        console.warn("Backend is not available. Enabling local backup bot and removing OTP requirements.", err);
+        console.warn('Backend is not available. Enabling local backup bot and removing OTP requirements.', err);
         setIsBackendDown(true);
-        setIsVerified(true);
+        escalateToBackupMode();
       }
     };
     checkBackend();
   }, []);
 
-  const handleRequestOtp = async () => {
-    if (!email) return;
-    setIsAuthLoading(true);
-    try {
-      const res = await fetch(`${API_URL}/auth/request-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      if (res.ok) {
-        setOtpSent(true);
-        toast({ title: "OTP Sent!", description: "Check your email.", status: "success", duration: 3000 });
-      } else {
-        const error = await res.json();
-        let errMsg = "Failed to send OTP";
-        if (typeof error.detail === 'string') errMsg = error.detail;
-        else if (Array.isArray(error.detail)) errMsg = error.detail[0].msg;
-        toast({ title: "Error", description: errMsg, status: "error" });
+  const onRequestOtp = () =>
+    handleRequestOtp(
+      () => toast({ title: 'OTP Sent!', description: 'Check your email.', status: 'success', duration: 3000 }),
+      (msg) => toast({ title: 'Error', description: msg, status: 'error' }),
+      () => {
+        setIsBackendDown(true);
+        escalateToBackupMode();
+        toast({
+          title: 'Backend Unreachable',
+          description: 'Switched to local backup chatbot. Verification bypassed!',
+          status: 'info',
+          duration: 5000,
+          isClosable: true,
+        });
       }
-    } catch (err) {
-      console.warn("Auth request failed. Switching to local backup chatbot.", err);
-      setIsBackendDown(true);
-      setIsVerified(true);
-      toast({
-        title: "Backend Unreachable",
-        description: "Switched to local backup chatbot. Verification bypassed!",
-        status: "info",
-        duration: 5000,
-        isClosable: true
-      });
-    }
-    setIsAuthLoading(false);
-  };
+    );
 
-  const handleVerifyOtp = async () => {
-    if (!otpCode) return;
-    setIsAuthLoading(true);
-    try {
-      const res = await fetch(`${API_URL}/auth/verify-otp`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, otp_code: otpCode })
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setToken(data.access_token);
-        if (data.questions_remaining !== undefined) {
-            setQuestionsRemaining(data.questions_remaining);
-        }
-        setIsVerified(true);
-        toast({ title: "Verified!", description: "You can now chat with the AI.", status: "success", duration: 3000 });
-      } else {
-        const error = await res.json();
-        let errMsg = "Invalid OTP";
-        if (typeof error.detail === 'string') errMsg = error.detail;
-        else if (Array.isArray(error.detail)) errMsg = error.detail[0].msg;
-        toast({ title: "Error", description: errMsg, status: "error" });
+  const onVerifyOtp = () =>
+    handleVerifyOtp(
+      () => toast({ title: 'Verified!', description: 'You can now chat with the AI.', status: 'success', duration: 3000 }),
+      (msg) => toast({ title: 'Error', description: msg, status: 'error' }),
+      () => {
+        setIsBackendDown(true);
+        escalateToBackupMode();
+        toast({
+          title: 'Backend Unreachable',
+          description: 'Switched to local backup chatbot. Verification bypassed!',
+          status: 'info',
+          duration: 5000,
+          isClosable: true,
+        });
       }
-    } catch (err) {
-      console.warn("OTP verification failed. Switching to local backup chatbot.", err);
-      setIsBackendDown(true);
-      setIsVerified(true);
-      toast({
-        title: "Backend Unreachable",
-        description: "Switched to local backup chatbot. Verification bypassed!",
-        status: "info",
-        duration: 5000,
-        isClosable: true
-      });
-    }
-    setIsAuthLoading(false);
-  };
+    );
 
   const handleSend = async (text?: string) => {
     const message = text || input.trim();
     if (!message) return;
-    if (!isBackendDown && !FORCE_BACKUP_BOT && questionsRemaining <= 0) return;
+    // Guard: block send only when using real AI AND questions exhausted
+    // (when isBackendDown/backup mode, questions are unlimited)
+    if (!FORCE_BACKUP_BOT && !isBackendDown && questionsRemaining <= 0) return;
 
     if (!isVerified) {
         toast({ title: "Verification Required", description: "Please enter your email below to chat.", status: "warning" });
@@ -293,13 +265,13 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
         });
         
         const data = await res.json();
-        
+
         if (res.ok) {
             setMessages(prev => [...prev, { role: 'assistant', content: data.answer }]);
             setQuestionsRemaining(data.questions_remaining);
             setIsTyping(false);
         } else {
-            const errMsg = typeof data.detail === 'string' ? data.detail : "An error occurred.";
+            const errMsg = typeof data.detail === 'string' ? data.detail : 'An error occurred.';
             setMessages(prev => [...prev, { role: 'assistant', content: `**Notice:** ${errMsg}` }]);
             if (res.status === 403) {
                 setQuestionsRemaining(0);
@@ -395,12 +367,12 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                 {!otpSent ? (
                     <HStack w="100%">
                         <Input value={email} onChange={(e)=>setEmail(e.target.value)} placeholder="your@email.com" type="email" bg="rgba(0,0,0,0.2)" border="1px solid var(--input-border)" />
-                        <Button colorScheme="brand" onClick={handleRequestOtp} isLoading={isAuthLoading} leftIcon={<FiMail/>}>Send OTP</Button>
+                        <Button colorScheme="brand" onClick={onRequestOtp} isLoading={isAuthLoading} leftIcon={<FiMail/>}>Send OTP</Button>
                     </HStack>
                 ) : (
                     <HStack w="100%">
                         <Input value={otpCode} onChange={(e)=>setOtpCode(e.target.value)} placeholder="6-digit code" type="text" bg="rgba(0,0,0,0.2)" border="1px solid var(--input-border)" />
-                        <Button colorScheme="cyan" onClick={handleVerifyOtp} isLoading={isAuthLoading} leftIcon={<FiCheck/>}>Verify</Button>
+                        <Button colorScheme="cyan" onClick={onVerifyOtp} isLoading={isAuthLoading} leftIcon={<FiCheck/>}>Verify</Button>
                     </HStack>
                 )}
                 <Text fontSize="xs" color="gray.500">By verifying, you agree to our <Text as="a" href="/otp-compliance" color="brand.400" textDecoration="underline">Compliance Policy</Text></Text>

@@ -1,4 +1,4 @@
-import random
+import secrets
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -18,7 +18,7 @@ resend.api_key = settings.resend_api_key
 @limiter.limit("5/minute")
 async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Depends(get_db)):
     # Generate 6-digit OTP
-    otp_code = f"{random.randint(100000, 999999)}"
+    otp_code = str(secrets.randbelow(900000) + 100000)
     
     # Save to db
     db_otp = models.OTPRequest(email=req.email, otp_code=otp_code)
@@ -74,6 +74,8 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
     
     # Verify Visitor
     visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).first()
+    if not visitor:
+        raise HTTPException(status_code=400, detail="Visitor record not found. Please request a new OTP.")
     visitor.is_verified = True
     
     db.commit()

@@ -32,3 +32,6 @@ __pycache__
 *.pyc
 .venv
 venv
+
+# Git worktrees
+.worktrees
