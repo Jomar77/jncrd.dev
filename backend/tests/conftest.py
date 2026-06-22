@@ -4,8 +4,8 @@ import os
 from unittest.mock import MagicMock
 
 # We no longer override the DATABASE_URL, so tests run against the real DB
-# os.environ["DATABASE_URL"] = "sqlite:///./test_app.db"
-# os.environ["VECTOR_DB_URL"] = "sqlite:///./test_app.db"
+os.environ["DATABASE_URL"] = "sqlite:///./test_app.db"
+os.environ["VECTOR_DB_URL"] = "sqlite:///./test_app.db"
 
 # Mock OpenAI and PGVector before it gets imported so tests don't make real API calls or DB connections
 sys.modules['langchain_openai'] = MagicMock()

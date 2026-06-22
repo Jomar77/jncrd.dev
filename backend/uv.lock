@@ -316,6 +316,7 @@ dependencies = [
     { name = "resend" },
     { name = "slowapi" },
     { name = "sqlalchemy" },
+    { name = "tiktoken" },
     { name = "uvicorn" },
 ]
 
@@ -342,6 +343,7 @@ requires-dist = [
     { name = "resend" },
     { name = "slowapi" },
     { name = "sqlalchemy" },
+    { name = "tiktoken" },
     { name = "uvicorn" },
 ]
 

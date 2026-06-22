@@ -13,7 +13,6 @@ import {
   Badge,
   Tooltip,
   Spinner,
-  AnimatePresence as _AnimatePresence,
 } from '@chakra-ui/react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiSend, FiArrowDown, FiTerminal } from 'react-icons/fi';
@@ -23,9 +22,6 @@ import { useChat } from '@/hooks/useChat';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
 import { SuggestedPrompts } from '@/components/chat/SuggestedPrompts';
-
-// Avoid unused import warning
-void _AnimatePresence;
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
