@@ -13,10 +13,12 @@ decision, a secret, or an external account — none of it can be done from the r
       `noreply@otp.jncrd.dev` with a placeholder `Acme <...>` sender name. Verify a real
       sending domain in your Resend account and update that `from` address — unverified
       domains will silently fail or land in spam.
-- [ ] **Decide frontend hosting.** A second Railway service (Dockerfile/Railpack static
-      mode) works, but a static host (Cloudflare Pages/Netlify) is usually cheaper/simpler
-      for a pure Vite SPA. Either way, the frontend calls the backend over its **public**
-      URL — private networking isn't available to browser clients.
+- [x] **Frontend hosting: Vercel.** Decided — the frontend deploys to Vercel, not Railway.
+      Set `VITE_API_URL` in the Vercel project's environment variables to the backend's
+      **public** Railway URL (e.g. `https://api.jncrd.dev/api`) — private networking isn't
+      available to browser clients. Add the Vercel deployment's origin(s) (production domain
+      and, if used, preview deployment URLs) to the `origins` list in `backend/main.py` so
+      CORS allows them.
 
 ## Railway setup
 
