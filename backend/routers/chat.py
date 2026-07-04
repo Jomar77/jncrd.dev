@@ -79,24 +79,24 @@ async def ask_question(
     if daily_usage.total_cost_cents >= MAX_DAILY_CENTS:
         raise HTTPException(status_code=503, detail="The AI is taking a rest today (daily budget reached). Try again tomorrow!")
 
-    # 3. Get Answer from RAG
+    # 3. Get Answer from RAG (guardrails may refuse off-topic questions)
     try:
-        answer = get_answer(req.question)
+        result = get_answer(req.question)
     except Exception as e:
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"AI Error: {str(e)}")
 
-    # 4. Calculate real cost based on token usage
-    estimated_cost = estimate_cost_cents(req.question, answer)
-
-    # 5. Update limits
-    visitor.questions_asked += 1
-    daily_usage.total_cost_cents += estimated_cost
-    
-    db.commit()
+    # 4. Update limits. Refusals that never reached OpenAI are free; any path
+    # that made an LLM call consumes a question and counts toward the daily
+    # budget, so refusal-spamming cannot drain the budget for other visitors.
+    if result.llm_called:
+        visitor.questions_asked += 1
+        daily_usage.total_cost_cents += estimate_cost_cents(req.question, result.answer)
+        db.commit()
 
     return {
-        "answer": answer,
+        "answer": result.answer,
+        "refused": result.refused,
         "questions_remaining": MAX_VISITOR_QUESTIONS - visitor.questions_asked
     }

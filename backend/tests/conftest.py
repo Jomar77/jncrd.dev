@@ -41,8 +41,9 @@ def override_get_db():
         db.close()
 
 # Mock the RAG engine so it doesn't try to connect to PGVector/OpenAI
-def override_get_answer(question: str) -> str:
-    return "This is a mocked answer for testing."
+def override_get_answer(question: str):
+    from backend.rag_engine import ChatResult
+    return ChatResult("This is a mocked answer for testing.", refused=False, llm_called=True)
 
 # Apply the overrides
 app.dependency_overrides[get_db] = override_get_db
@@ -65,3 +66,12 @@ def client(setup_db):
 @pytest.fixture
 def mock_rag(monkeypatch):
     monkeypatch.setattr(chat, "get_answer", override_get_answer)
+
+# The per-IP rate limits (e.g. 5/min on request-otp) are shared across the
+# whole suite because TestClient always uses the same client IP; reset between
+# tests so results don't depend on test order.
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    from backend.limiter import limiter
+    limiter.reset()
+    yield

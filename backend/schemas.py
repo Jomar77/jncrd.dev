@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 
 class OTPRequestBase(BaseModel):
     email: EmailStr
@@ -13,4 +13,4 @@ class Token(BaseModel):
     questions_remaining: int = 3
 
 class ChatRequest(BaseModel):
-    question: str
+    question: str = Field(..., min_length=1, max_length=300)
