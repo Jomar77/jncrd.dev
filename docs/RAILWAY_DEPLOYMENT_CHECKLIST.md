@@ -5,10 +5,10 @@ decision, a secret, or an external account — none of it can be done from the r
 
 ## Before you deploy
 
-- [ ] **Finish the DB-separation work on `dev`.** `docker-compose.yml`, `backend/.env.example`,
-      `backend/main.py`, `routers/auth.py`, `tests/test_auth.py` are currently uncommitted.
-      Commit them (and run the outstanding Playwright e2e pass from
-      `docs/DATABASE_SEPARATION_TODO.md`) before connecting the repo to Railway.
+- [x] **Finish the DB-separation work on `dev`.** `docker-compose.yml`, `backend/.env.example`,
+      `backend/main.py`, `routers/auth.py`, `tests/test_auth.py` were committed in `a5f915b`.
+      The outstanding Playwright e2e pass from `docs/DATABASE_SEPARATION_TODO.md` has now been
+      run against the dedicated `jncrd_db` (port 5435) and passed — see that doc for details.
 - [ ] **Resend sending domain.** `backend/routers/auth.py` sends OTP emails from
       `noreply@otp.jncrd.dev` with a placeholder `Acme <...>` sender name. Verify a real
       sending domain in your Resend account and update that `from` address — unverified

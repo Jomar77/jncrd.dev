@@ -146,11 +146,12 @@ volumes:
   cd backend
   $env:PYTHONPATH=".."; uv run pytest
   ```
-- [ ] **Run Playwright E2E Tests**: Run frontend playwright integration checks to ensure full authorization-to-chat capabilities function correctly:
+- [x] **Run Playwright E2E Tests**: Ran frontend playwright integration checks against the dedicated `jncrd_db` (port 5435). `tests/e2e/webhook-data.spec.js` (webhook sync → OTP via Postgres → RAG chat query) passed, confirming the full auth-to-chat flow works against the new isolated database. Command used:
   ```bash
   cd frontend
   npm run test:e2e
   ```
+  Note: `tests/e2e/chat.spec.js` › "can type in the chat input" fails independently of this work — the GDPR consent banner (merged in `3ae1ce9`) now gates the chat input behind an "Accept & Continue" click, and the test still looks for a bare `input` before accepting. Unrelated to DB separation; needs its own fix.
 
 ---
 
