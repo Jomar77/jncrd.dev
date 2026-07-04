@@ -15,7 +15,6 @@ dependencies = [
     "langchain-postgres",
     "openai",
     "pgvector",
-    "playwright>=1.60.0",
     "psycopg2-binary",
     "pydantic",
     "pydantic-settings",
@@ -29,3 +28,6 @@ dependencies = [
     "tiktoken",
     "uvicorn",
 ]
+
+[dependency-groups]
+dev = ["playwright>=1.60.0"]

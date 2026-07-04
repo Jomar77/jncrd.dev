@@ -1,0 +1,59 @@
+# Railway Deployment Checklist
+
+Code-side pre-flight fixes are done (see commit history). Everything below needs a
+decision, a secret, or an external account — none of it can be done from the repo alone.
+
+## Before you deploy
+
+- [ ] **Finish the DB-separation work on `dev`.** `docker-compose.yml`, `backend/.env.example`,
+      `backend/main.py`, `routers/auth.py`, `tests/test_auth.py` are currently uncommitted.
+      Commit them (and run the outstanding Playwright e2e pass from
+      `docs/DATABASE_SEPARATION_TODO.md`) before connecting the repo to Railway.
+- [ ] **Resend sending domain.** `backend/routers/auth.py` sends OTP emails from
+      `noreply@otp.jncrd.dev` with a placeholder `Acme <...>` sender name. Verify a real
+      sending domain in your Resend account and update that `from` address — unverified
+      domains will silently fail or land in spam.
+- [ ] **Decide frontend hosting.** A second Railway service (Dockerfile/Railpack static
+      mode) works, but a static host (Cloudflare Pages/Netlify) is usually cheaper/simpler
+      for a pure Vite SPA. Either way, the frontend calls the backend over its **public**
+      URL — private networking isn't available to browser clients.
+
+## Railway setup
+
+- [ ] Create the Railway project, add a Postgres service, and **enable the `pgvector`
+      extension** on it (this restarts the DB — do it before pointing real traffic at it).
+- [ ] Add the backend service: builder = `DOCKERFILE`, dockerfile path =
+      `backend/Dockerfile`, root directory = `backend`.
+- [ ] Set these variables on the backend service:
+  | Variable | Value |
+  |---|---|
+  | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
+  | `VECTOR_DB_URL` | same as above, **but rewrite the scheme** to `postgresql+psycopg://` (langchain-postgres needs psycopg3) |
+  | `VECTOR_COLLECTION_NAME` | `resume_vectors` |
+  | `OPENAI_API_KEY` | your real key |
+  | `RESEND_API_KEY` | your real key |
+  | `WEBHOOK_SECRET` | shared secret with `auto-apply-jobs` (not the local `test_secret_for_local_dev` value) |
+  | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` (or your preference) |
+  | `JWT_SECRET_KEY` | generate a strong random value — do **not** ship the code default |
+- [ ] Set `deploy.healthcheckPath` to `/api/health` (endpoint already exists in `main.py`).
+- [ ] Add your custom domain (`railway domain api.jncrd.dev --service backend`) and create
+      the returned CNAME record with your DNS provider.
+- [ ] **Keep the backend service at 1 replica.** The OTP-cleanup loop and slowapi rate
+      limiter are in-process/in-memory — running more than one instance will give each
+      replica its own rate-limit counters and OTP cleanup timer, causing inconsistent
+      behavior.
+
+## After the backend is live
+
+- [ ] Point `auto-apply-jobs`'s resume-sync webhook at the new public backend URL, using
+      the same `WEBHOOK_SECRET` you set above.
+- [ ] Watch the first deploy's logs closely (`railway logs --service backend`) — if
+      Alembic migrations fail on startup, the app now logs the full traceback (previously
+      just a one-line print) and falls back to `create_all`, which won't match your
+      migration history going forward. Fix the underlying migration issue rather than
+      relying on that fallback long-term.
+- [ ] Confirm CORS works from the real frontend origin — allowed origins are now
+      `https://jncrd.dev` and `https://www.jncrd.dev` (the previous entry was missing the
+      scheme and would never have matched).
+- [ ] If you add more frontend origins (e.g. a Railway preview domain), add them to the
+      `origins` list in `backend/main.py`.

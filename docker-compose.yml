@@ -1,13 +1,37 @@
 version: '3.8'
 
 services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: jncrd_db
+    environment:
+      POSTGRES_DB: jncrd_dev
+      POSTGRES_USER: jobmatchai
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-localdev}
+    ports:
+      - "5435:5432"
+    volumes:
+      - jncrd_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobmatchai -d jncrd_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
   backend:
     build: ./backend
     ports:
       - "8000:8000"
     env_file:
       - ./backend/.env
+    environment:
+      - DATABASE_URL=postgresql://jobmatchai:localdev@db:5432/jncrd_dev
+      - VECTOR_DB_URL=postgresql://jobmatchai:localdev@db:5432/jncrd_dev
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
 
   frontend:
     build: ./frontend
@@ -16,3 +40,6 @@ services:
     restart: unless-stopped
     depends_on:
       - backend
+
+volumes:
+  jncrd_pgdata:

@@ -305,7 +305,6 @@ dependencies = [
     { name = "langchain-postgres" },
     { name = "openai" },
     { name = "pgvector" },
-    { name = "playwright" },
     { name = "psycopg2-binary" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -320,6 +319,11 @@ dependencies = [
     { name = "uvicorn" },
 ]
 
+[package.dev-dependencies]
+dev = [
+    { name = "playwright" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "alembic", specifier = ">=1.18.4" },
@@ -332,7 +336,6 @@ requires-dist = [
     { name = "langchain-postgres" },
     { name = "openai" },
     { name = "pgvector" },
-    { name = "playwright", specifier = ">=1.60.0" },
     { name = "psycopg2-binary" },
     { name = "pydantic" },
     { name = "pydantic-settings" },
@@ -346,6 +349,9 @@ requires-dist = [
     { name = "tiktoken" },
     { name = "uvicorn" },
 ]
+
+[package.metadata.requires-dev]
+dev = [{ name = "playwright", specifier = ">=1.60.0" }]
 
 [[package]]
 name = "backports-asyncio-runner"

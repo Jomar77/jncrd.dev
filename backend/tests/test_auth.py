@@ -58,3 +58,33 @@ def test_verify_otp_lockout(client):
     # Since it is marked is_used=True, it will either be "No active OTP found" or "Too many failed attempts" (depending on DB query filter)
     # The filter has is_used == False, so "No active OTP found" will be raised.
     assert response.json()["detail"] == "No active OTP found"
+
+def test_delete_my_data(client):
+    # Setup a verified user
+    client.post("/api/auth/request-otp", json={"email": "delete_me@example.com"})
+    
+    from backend.tests.conftest import TestingSessionLocal
+    db = TestingSessionLocal()
+    otp_record = db.query(OTPRequest).filter(OTPRequest.email == "delete_me@example.com").first()
+    otp_code = otp_record.otp_code
+    db.close()
+
+    res = client.post("/api/auth/verify-otp", json={"email": "delete_me@example.com", "otp_code": otp_code})
+    access_token = res.json()["access_token"]
+    
+    # Verify data exists
+    db = TestingSessionLocal()
+    assert db.query(Visitor).filter(Visitor.email == "delete_me@example.com").count() == 1
+    assert db.query(OTPRequest).filter(OTPRequest.email == "delete_me@example.com").count() > 0
+    db.close()
+    
+    # Call delete endpoint
+    headers = {"Authorization": f"Bearer {access_token}"}
+    del_res = client.delete("/api/auth/me", headers=headers)
+    assert del_res.status_code == 200
+    
+    # Verify data is deleted
+    db = TestingSessionLocal()
+    assert db.query(Visitor).filter(Visitor.email == "delete_me@example.com").count() == 0
+    assert db.query(OTPRequest).filter(OTPRequest.email == "delete_me@example.com").count() == 0
+    db.close()

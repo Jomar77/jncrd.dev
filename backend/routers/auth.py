@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from .. import models, schemas
 from ..database import get_db
 from ..limiter import limiter
-from ..auth_utils import create_access_token
+from ..auth_utils import create_access_token, verify_token
 from ..config import settings
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -103,3 +103,18 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
         "token_type": "bearer",
         "questions_remaining": max(0, 3 - visitor.questions_asked)
     }
+
+@router.delete("/me")
+@limiter.limit("2/minute")
+async def delete_my_data(request: Request, db: Session = Depends(get_db), email: str = Depends(verify_token)):
+    """Deletes all data associated with the authenticated user."""
+    # Delete from OTPs
+    db.query(models.OTPRequest).filter(models.OTPRequest.email == email).delete()
+    
+    # Delete from Visitors
+    db.query(models.Visitor).filter(models.Visitor.email == email).delete()
+    
+    # Vector data (resumes) is not associated with visitors, so we don't delete from pgvector
+    
+    db.commit()
+    return {"message": "All personal data erased successfully."}

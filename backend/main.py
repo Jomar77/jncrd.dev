@@ -1,4 +1,6 @@
 import os
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,10 +9,25 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from alembic.config import Config
 from alembic import command
+from datetime import datetime, timedelta, timezone
 
-from .database import engine, Base
+from .database import engine, Base, SessionLocal
 from .limiter import limiter
 from .routers import auth, chat, sync
+from . import models
+
+logger = logging.getLogger(__name__)
+
+async def cleanup_expired_otps():
+    while True:
+        try:
+            with SessionLocal() as db:
+                cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
+                db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
+                db.commit()
+        except Exception as e:
+            print(f"Error cleaning up OTPs: {e}")
+        await asyncio.sleep(600)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -23,11 +40,14 @@ async def lifespan(app: FastAPI):
         
         # Run upgrade synchronously in threadpool
         await run_in_threadpool(command.upgrade, alembic_cfg, "head")
-        print("Database migrations applied successfully via lifespan startup.")
-    except Exception as e:
-        print(f"Database migration failed via lifespan: {e}. Falling back to create_all.")
+        logger.info("Database migrations applied successfully via lifespan startup.")
+    except Exception:
+        logger.exception("Database migration failed via lifespan. Falling back to create_all.")
         await run_in_threadpool(Base.metadata.create_all, bind=engine)
+        
+    cleanup_task = asyncio.create_task(cleanup_expired_otps())
     yield
+    cleanup_task.cancel()
 
 app = FastAPI(title="Jomar Resume AI Chat", lifespan=lifespan)
 app.state.limiter = limiter
@@ -41,8 +61,8 @@ origins = [
     "http://127.0.0.1:5174",
     "http://localhost:3000",
     "http://127.0.0.1:3000",
-    "jncrd.dev"
-    # Add production frontend URL here later
+    "https://jncrd.dev",
+    "https://www.jncrd.dev",
 ]
 
 app.add_middleware(
