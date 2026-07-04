@@ -1,5 +1,4 @@
 from langchain_openai import OpenAIEmbeddings
-from langchain_postgres import PGVector
 from langchain_postgres.vectorstores import PGVector
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI

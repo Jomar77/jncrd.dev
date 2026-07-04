@@ -1,5 +1,4 @@
-import { Flex } from '@chakra-ui/react';
-import { Badge } from '@chakra-ui/react';
+import { Flex, Badge } from '@chakra-ui/react';
 import { motion } from 'framer-motion';
 
 const MotionBox = motion(Flex);

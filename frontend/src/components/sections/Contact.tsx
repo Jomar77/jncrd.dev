@@ -8,7 +8,6 @@ import {
   HStack,
   Icon,
   Link,
-  SimpleGrid,
 } from '@chakra-ui/react';
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';

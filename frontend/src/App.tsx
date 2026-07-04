@@ -16,7 +16,6 @@ function App() {
     });
     document.documentElement.classList.add(`theme-${season}`);
     document.body.classList.add(`theme-${season}`);
-    console.log(`[Season Theme] Activated New Zealand season theme: ${season}`);
   }, []);
 
   return (

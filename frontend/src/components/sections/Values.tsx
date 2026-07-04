@@ -1,7 +1,6 @@
 import {
   Box,
   Container,
-  Text,
   VStack,
   Heading,
 } from '@chakra-ui/react';
