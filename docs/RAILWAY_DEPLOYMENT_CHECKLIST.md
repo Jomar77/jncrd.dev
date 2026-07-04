@@ -36,8 +36,12 @@ decision, a secret, or an external account — none of it can be done from the r
       CREATE EXTENSION IF NOT EXISTS vector;
       ```
       Verify with `SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';`.
-- [ ] Add the backend service: builder = `DOCKERFILE`, dockerfile path =
-      `backend/Dockerfile`, root directory = `backend`.
+- [x] **Backend service created and wired to GitHub.** Service `backend` added via
+      `railway add --repo Jomar77/jncrd.dev --branch main --service backend` — this worked
+      without a dashboard step since the Railway GitHub App already had repo access from
+      other projects. Configured `source.rootDirectory = backend`, `build.builder =
+      DOCKERFILE`, `build.dockerfilePath = backend/Dockerfile` (dockerfilePath is relative
+      to the **repo root**, not rootDirectory — don't nest it under `backend/` again).
 - [ ] Set these variables on the backend service:
   | Variable | Value |
   |---|---|
