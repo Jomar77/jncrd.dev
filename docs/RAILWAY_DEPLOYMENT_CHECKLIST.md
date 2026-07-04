@@ -72,13 +72,20 @@ decision, a secret, or an external account — none of it can be done from the r
 
 ## After the backend is live
 
-- [ ] Point `auto-apply-jobs`'s resume-sync webhook at the new public backend URL, using
-      the same `WEBHOOK_SECRET` you set above.
-- [ ] Watch the first deploy's logs closely (`railway logs --service backend`) — if
-      Alembic migrations fail on startup, the app now logs the full traceback (previously
-      just a one-line print) and falls back to `create_all`, which won't match your
-      migration history going forward. Fix the underlying migration issue rather than
-      relying on that fallback long-term.
+- [x] **Resume sync confirmed working (2026-07-04).** `auto-apply-jobs`'s
+      `PortfolioSync:WebhookUrl` points at
+      `https://backend-production-3e50.up.railway.app/api/sync/resume` and the secrets
+      match. A profile save in JobMatchAI (running locally) fired the interceptor webhook;
+      Railway HTTP logs show `POST /api/sync/resume → 200` in ~8s, which per
+      `routers/sync.py` means embeddings were computed and written to the
+      `resume_vectors` collection. Note: the sync fires automatically on any EF Core save
+      to `UserProfile`/`ProfessionalMemory`/`SkillProfile` for the configured
+      `PortfolioSync:UserId` — there is no manual "sync now" endpoint. That UserId maps to
+      the `test@test.com` account, which is where the real resume data (334 memories)
+      lives.
+- [x] **First deploy verified.** Alembic ran `initial_schema` cleanly against the new
+      `database` service (no `create_all` fallback), `PGVector` self-provisioned the
+      `vector` extension, and `/api/health` returns 200.
 - [ ] Confirm CORS works from the real frontend origin — allowed origins are now
       `https://jncrd.dev` and `https://www.jncrd.dev` (the previous entry was missing the
       scheme and would never have matched).
