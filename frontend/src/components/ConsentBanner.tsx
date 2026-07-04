@@ -2,11 +2,9 @@ import { Box, Button, Flex, Text, Link } from '@chakra-ui/react';
 import { useConsent } from '@/hooks/useConsent';
 
 export function ConsentBanner() {
-  const { acceptConsent, declineConsent } = useConsent();
+  const { hasMadeChoice, acceptConsent, declineConsent } = useConsent();
 
-  // If already consented (or explicitly declined and we want to hide it), we hide the banner.
-  // For strict GDPR, we must show it until a choice is made. We use localStorage value check.
-  const hasMadeChoice = localStorage.getItem('gdpr_consent') !== null;
+  // For strict GDPR, we must show the banner until a choice is made.
   if (hasMadeChoice) return null;
 
   return (
