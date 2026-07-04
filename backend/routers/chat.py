@@ -52,6 +52,13 @@ async def ask_question(
     email: str = Depends(verify_token),
     db: Session = Depends(get_db)
 ):
+    """Answer a resume question using the RAG engine.
+
+    Requires a valid JWT from /auth/verify-otp. Each visitor is capped at 3
+    questions total, and a global daily OpenAI cost budget ($0.50, tracked via
+    estimate_cost_cents) applies across all visitors combined. Rate limited to
+    10 requests/minute per client.
+    """
     # 1. Verify Visitor
     visitor = db.query(models.Visitor).filter(models.Visitor.email == email).first()
     if not visitor or not visitor.is_verified:
