@@ -52,6 +52,13 @@ def test_verify_otp_lockout(client):
     assert response.status_code == 400
     assert response.json()["detail"] == "Too many failed attempts. Please request a new OTP."
 
+    # This test exercises the per-OTP brute-force lockout, which is separate from
+    # the 5/day per-IP rate limit on verify-otp. The 6 verify calls here would
+    # otherwise trip that daily cap; reset the limiter so this final call reaches
+    # the handler and asserts the application-level lockout behaviour.
+    from backend.limiter import limiter
+    limiter.reset()
+
     # Correct OTP should now fail because it's locked out / marked as used
     response = client.post("/api/auth/verify-otp", json={"email": "lockout@example.com", "otp_code": correct_otp})
     assert response.status_code == 400

@@ -56,13 +56,15 @@ async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session
 
 
 @router.post("/verify-otp", response_model=schemas.Token)
-@limiter.limit("10/minute")
+@limiter.limit("10/minute;5/day")
 async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(get_db)):
     """Verify a previously requested OTP and issue a JWT access token.
 
     The OTP expires 10 minutes after creation. After 5 failed attempts on the
     same OTP, it's locked and the visitor must request a new one. Rate limited
-    to 10 requests/minute per client.
+    to 10 requests/minute and 5 verifications/day per client — the daily cap
+    stops one IP from minting unlimited verified visitors (each verified
+    visitor is granted 3 chatbot questions).
     """
     # Find latest OTP for this email
     otp_record = db.query(models.OTPRequest).filter(
