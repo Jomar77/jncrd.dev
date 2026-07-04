@@ -18,22 +18,29 @@ const MotionBox = motion(Box);
 
 const experiences = [
   {
-    period: 'January 2026 - Present',
-    company: 'New Era Technology',
-    role: 'Support Engineer',
+    period: '',
+    company: 'Psalm and Platter',
+    role: 'Technical Team Lead',
     points: [
-      'Resolved 50+ technical incidents weekly while maintaining 100% SLA compliance, troubleshooting C# and .NET software bugs.',
-      'Restored service availability within 10 minutes of outages through systematic diagnostics across cloud platforms.',
-      'Communicated complex technical fixes clearly to stakeholders, driving consistently high customer satisfaction.',
+      'Engineered an Operations Management System with C#, .NET, and PostgreSQL that boosted online engagement by 200%, based on platform analytics.',
+      'Designed custom dashboards with HTML, CSS, and JavaScript that cut manual customer tasks by 30% through better user tracking.',
     ],
   },
   {
-    period: 'August 2025',
-    company: 'Client Projects',
-    role: 'Freelance Web Developer',
+    period: '',
+    company: 'Jinnette Oliver',
+    role: 'Web Developer',
     points: [
-      'Built custom dashboards with HTML, CSS, and JavaScript to streamline client ordering and inquiries.',
-      'Engineered headless WordPress applications with React, enabling seamless content handovers for clients.',
+      'Designed and built a client portfolio site and a customized user manual that achieved an 80% use rate and cut client inquiries by 20%.',
+    ],
+  },
+  {
+    period: '',
+    company: 'Meronz',
+    role: 'Founder',
+    points: [
+      'Built a demo event-driven inventory restocking system, architecting SMS webhook integrations with a centralized, stateless cloud backend using C# and .NET.',
+      'Pitched and demoed the product directly to local retailers to validate demand and find early adopters.',
     ],
   },
 ];
@@ -61,9 +68,11 @@ function ExperienceItem({ exp, index, isInView }: ExperienceItemProps) {
       tabIndex={0}
       _hover={{ bg: 'var(--glow-primary-dim)' }}
     >
-      <Text fontSize="lg" fontWeight="300" color="whiteAlpha.500" mb={1}>
-        {exp.period}
-      </Text>
+      {exp.period && (
+        <Text fontSize="lg" fontWeight="300" color="whiteAlpha.500" mb={1}>
+          {exp.period}
+        </Text>
+      )}
       <Flex justify="space-between" align="center">
         <Heading as="h3" fontSize={{ base: 'xl', md: '2xl' }} fontWeight="600" color="whiteAlpha.900">
           {exp.company}
