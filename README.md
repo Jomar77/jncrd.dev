@@ -1,16 +1,52 @@
-# React + Vite
+# jncrd.dev
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Jomar's personal portfolio site — a React frontend backed by a FastAPI service that
+powers an AI chatbot ("HeroChat") answering visitor questions about his resume.
 
-Currently, two official plugins are available:
+## How it works
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The chatbot uses retrieval-augmented generation (RAG): resume data is synced from an
+external project via an HMAC-signed webhook, chunked and embedded into Postgres +
+pgvector, and retrieved at query time to ground OpenAI's answers. Visitors verify their
+email via a one-time passcode before chatting, and are capped on daily questions and
+API spend.
 
-## React Compiler
+## Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Frontend**: React 19 + TypeScript, Vite, Chakra UI + Emotion, Framer Motion,
+  react-router-dom.
+- **Backend**: FastAPI, SQLAlchemy, Alembic (auto-migrates on startup), PostgreSQL +
+  pgvector via `langchain-postgres`, OpenAI + LangChain for the RAG chain, `uv` for
+  Python dependency management.
+- **E2E tests**: Playwright.
 
-## Expanding the ESLint configuration
+## Running locally
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+# Backend
+cd backend
+uv run uvicorn main:app --reload
+
+# Frontend
+cd frontend
+npm run dev
+```
+
+The backend expects a `.env` file (see `backend/.env.example`) with database, OpenAI,
+webhook, and JWT secrets. A local Postgres + pgvector instance can be started with
+`docker compose up -d db`.
+
+## Testing
+
+```bash
+cd backend && uv run pytest        # backend unit tests
+cd frontend && npm run test:e2e    # Playwright e2e tests
+cd frontend && npm run lint        # ESLint (TypeScript + JS)
+```
+
+## Project docs
+
+- `CLAUDE.md` — conventions and workflow for AI-assisted development on this repo.
+- `docs/design.md` — frontend design system reference (tokens, components, animations).
+- `docs/privacy_policy.md`, `docs/dpa_reviews.md` — GDPR compliance documentation.
+- `DATABASE_SEPARATION_TODO.md` — history of the database isolation migration.

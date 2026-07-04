@@ -4,7 +4,6 @@ import {
   Heading,
   Text,
   SimpleGrid,
-  VStack,
   HStack,
   Tag,
   Flex,

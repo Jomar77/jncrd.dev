@@ -36,7 +36,7 @@ export function getNewZealandSeason(): 'winter' | 'spring' | 'summer' | 'autumn'
     } else {
       return 'autumn';
     }
-  } catch (e) {
+  } catch {
     // Fallback to local system time if timeZone isn't supported
     const month = new Date().getMonth() + 1;
     if (month >= 6 && month <= 8) return 'winter';

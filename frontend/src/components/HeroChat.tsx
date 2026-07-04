@@ -134,6 +134,10 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                   <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup Bot Mode</Badge>{' '}(Unlimited questions)
                 </Text>
               )}
+              {/* eslint-disable react-hooks/refs -- useChat() returns inputRef alongside plain
+                  state/handlers on the same object; the rule can't distinguish the ref property
+                  from the rest across the custom-hook boundary and flags every chat.* access here
+                  as if it might be a ref read. None of these are actual ref accesses. */}
               <Flex bg="surface.card" border="1px solid" borderColor="surface.border" borderRadius="2xl" p={2} align="center" _focusWithin={{ borderColor: 'brand.500', boxShadow: '0 0 0 1px var(--glow-primary)' }} transition="all 0.2s">
                 <Input
                   ref={chat.inputRef}
@@ -162,6 +166,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                   />
                 </Tooltip>
               </Flex>
+              {/* eslint-enable react-hooks/refs */}
             </VStack>
           )}
         </MotionBox>
