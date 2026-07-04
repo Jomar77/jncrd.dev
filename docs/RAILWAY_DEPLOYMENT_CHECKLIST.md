@@ -9,10 +9,10 @@ decision, a secret, or an external account — none of it can be done from the r
       `backend/main.py`, `routers/auth.py`, `tests/test_auth.py` were committed in `a5f915b`.
       The outstanding Playwright e2e pass from `docs/DATABASE_SEPARATION_TODO.md` has now been
       run against the dedicated `jncrd_db` (port 5435) and passed — see that doc for details.
-- [ ] **Resend sending domain.** `backend/routers/auth.py` sends OTP emails from
-      `noreply@otp.jncrd.dev` with a placeholder `Acme <...>` sender name. Verify a real
-      sending domain in your Resend account and update that `from` address — unverified
-      domains will silently fail or land in spam.
+- [x] **Resend sending domain.** `otp.jncrd.dev` is already verified in Resend (added
+      ~13 days before 2026-07-04, per the Resend dashboard). `backend/routers/auth.py` sent
+      OTP emails from that domain with a leftover `Acme <...>` placeholder display name —
+      updated to `jncrd.dev <noreply@otp.jncrd.dev>`.
 - [x] **Frontend hosting: Vercel.** Decided — the frontend deploys to Vercel, not Railway.
       Set `VITE_API_URL` in the Vercel project's environment variables to the backend's
       **public** Railway URL (e.g. `https://api.jncrd.dev/api`) — private networking isn't

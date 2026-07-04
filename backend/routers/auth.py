@@ -36,7 +36,7 @@ async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session
     if resend.api_key:
         try:
             resend.Emails.send({
-                "from": "Acme <noreply@otp.jncrd.dev>", # Replace with your verified domain
+                "from": "jncrd.dev <noreply@otp.jncrd.dev>",
                 "to": [req.email],
                 "subject": "Your Login Code",
                 "html": f"<strong>Your one-time password is: {otp_code}</strong>"
