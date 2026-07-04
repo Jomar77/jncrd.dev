@@ -42,24 +42,30 @@ decision, a secret, or an external account — none of it can be done from the r
       other projects. Configured `source.rootDirectory = backend`, `build.builder =
       DOCKERFILE`, `build.dockerfilePath = backend/Dockerfile` (dockerfilePath is relative
       to the **repo root**, not rootDirectory — don't nest it under `backend/` again).
-- [ ] Set these variables on the backend service:
+- [x] **Non-secret variables set** on the backend service (verified via `railway variable
+      list --service backend --json`):
   | Variable | Value |
   |---|---|
   | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-  | `VECTOR_DB_URL` | same as above, **but rewrite the scheme** to `postgresql+psycopg://` (langchain-postgres needs psycopg3) |
+  | `VECTOR_DB_URL` | `postgresql+psycopg://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` — psycopg3 scheme, built from Postgres's own variables so it stays correct if credentials rotate |
   | `VECTOR_COLLECTION_NAME` | `resume_vectors` |
+  | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` |
+- [ ] **Set these secrets yourself** (not pulled from local `.env` or fabricated —
+      set them directly with `railway variable set KEY=value --service backend`, or via
+      the dashboard):
+  | Variable | Value |
+  |---|---|
   | `OPENAI_API_KEY` | your real key |
   | `RESEND_API_KEY` | your real key |
   | `WEBHOOK_SECRET` | shared secret with `auto-apply-jobs` (not the local `test_secret_for_local_dev` value) |
-  | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` (or your preference) |
   | `JWT_SECRET_KEY` | generate a strong random value — do **not** ship the code default |
-- [ ] Set `deploy.healthcheckPath` to `/api/health` (endpoint already exists in `main.py`).
+- [x] **Healthcheck set.** `deploy.healthcheckPath = /api/health`.
+- [x] **Replicas pinned to 1.** `deploy.numReplicas = 1`. The OTP-cleanup loop and slowapi
+      rate limiter are in-process/in-memory — running more than one instance would give each
+      replica its own rate-limit counters and OTP cleanup timer, causing inconsistent
+      behavior. Don't raise this without moving that state to the database or Redis first.
 - [ ] Add your custom domain (`railway domain api.jncrd.dev --service backend`) and create
       the returned CNAME record with your DNS provider.
-- [ ] **Keep the backend service at 1 replica.** The OTP-cleanup loop and slowapi rate
-      limiter are in-process/in-memory — running more than one instance will give each
-      replica its own rate-limit counters and OTP cleanup timer, causing inconsistent
-      behavior.
 
 ## After the backend is live
 
