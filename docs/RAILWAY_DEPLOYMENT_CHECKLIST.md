@@ -22,8 +22,20 @@ decision, a secret, or an external account — none of it can be done from the r
 
 ## Railway setup
 
-- [ ] Create the Railway project, add a Postgres service, and **enable the `pgvector`
-      extension** on it (this restarts the DB — do it before pointing real traffic at it).
+- [x] **Project + Postgres created.** Project `jncrd.dev` exists in the "Jomar's Projects"
+      workspace with a `Postgres` service (`ghcr.io/railwayapp-templates/postgres-ssl:18`).
+      Confirmed the `vector` extension (pgvector 0.8.4) is available on this image — no
+      custom image needed.
+- [ ] **Enable the `pgvector` extension.** Not yet run — this is a schema-changing DDL
+      statement, so run it yourself rather than via automation:
+      ```bash
+      railway connect Postgres
+      ```
+      then in the psql shell:
+      ```sql
+      CREATE EXTENSION IF NOT EXISTS vector;
+      ```
+      Verify with `SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';`.
 - [ ] Add the backend service: builder = `DOCKERFILE`, dockerfile path =
       `backend/Dockerfile`, root directory = `backend`.
 - [ ] Set these variables on the backend service:
