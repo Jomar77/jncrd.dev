@@ -4,6 +4,7 @@ import { getNewZealandSeason } from '@/utils/season';
 import Home from '@/pages/Home';
 import Compliance from '@/pages/Compliance';
 import OTPCompliance from '@/pages/OTPCompliance';
+import { ConsentBanner } from '@/components/ConsentBanner';
 
 function App() {
   useEffect(() => {
@@ -25,6 +26,7 @@ function App() {
         <Route path="/compliance" element={<Compliance />} />
         <Route path="/otp-compliance" element={<OTPCompliance />} />
       </Routes>
+      <ConsentBanner />
     </BrowserRouter>
   );
 }

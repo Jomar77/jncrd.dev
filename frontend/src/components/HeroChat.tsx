@@ -19,6 +19,7 @@ import { FiSend, FiArrowDown, FiTerminal } from 'react-icons/fi';
 
 import { useAuth } from '@/hooks/useAuth';
 import { useChat } from '@/hooks/useChat';
+import { useConsent } from '@/hooks/useConsent';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
 import { SuggestedPrompts } from '@/components/chat/SuggestedPrompts';
@@ -37,6 +38,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const [isBackupMode, setIsBackupMode] = useState(false);
 
   const auth = useAuth(() => setIsBackupMode(true));
+  const { hasConsented } = useConsent();
 
   const chat = useChat({
     email: auth.email,
@@ -107,7 +109,11 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
 
         {/* Auth gate OR chat input */}
         <MotionBox initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
-          {!auth.isVerified ? (
+          {!hasConsented ? (
+            <Box p={6} bg="surface.card" borderRadius="2xl" border="1px solid" borderColor="surface.border" textAlign="center">
+              <Text color="whiteAlpha.800">To chat with the AI assistant, please accept our privacy policy.</Text>
+            </Box>
+          ) : !auth.isVerified ? (
             <AuthGate
               email={auth.email}
               setEmail={auth.setEmail}
