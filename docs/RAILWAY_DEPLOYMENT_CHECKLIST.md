@@ -23,19 +23,27 @@ decision, a secret, or an external account — none of it can be done from the r
 ## Railway setup
 
 - [x] **Project + Postgres created.** Project `jncrd.dev` exists in the "Jomar's Projects"
-      workspace with a `Postgres` service (`ghcr.io/railwayapp-templates/postgres-ssl:18`).
-      Confirmed the `vector` extension (pgvector 0.8.4) is available on this image — no
-      custom image needed.
-- [ ] **Enable the `pgvector` extension.** Not yet run — this is a schema-changing DDL
-      statement, so run it yourself rather than via automation:
-      ```bash
-      railway connect Postgres
-      ```
-      then in the psql shell:
-      ```sql
-      CREATE EXTENSION IF NOT EXISTS vector;
-      ```
-      Verify with `SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';`.
+      workspace. The original `Postgres` service (`ghcr.io/railwayapp-templates/postgres-ssl:18`)
+      does **not** ship the `vector` extension — the earlier checklist entry claiming it was
+      "confirmed available" was wrong. A Railway-template pgvector service was tried next
+      (`railway deploy --template postgres-with-pgvector-engine`) but the marketplace wrapper
+      wasn't recognized by `railway connect`/`railway ssh`, so it was abandoned too. Settled on
+      a manually-configured `database` service: empty service + `source.image =
+      pgvector/pgvector:pg18` + an attached volume, with `POSTGRES_DB`/`POSTGRES_USER`/
+      `POSTGRES_PASSWORD`/`PGDATA` set directly (a plain Docker deploy has none of the
+      `PG*`/`DATABASE_URL` convenience variables the managed plugin gives you for free — build
+      the connection string from `POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB`/
+      `RAILWAY_PRIVATE_DOMAIN` instead). `backend`'s `DATABASE_URL` and `VECTOR_DB_URL`
+      reference `${{database.*}}`. The old `Postgres` and template `pgvector` services have
+      been deleted — only `database` and `backend` remain in the project.
+- [x] **`pgvector` extension confirmed working.** No manual `CREATE EXTENSION` needed —
+      `backend/rag_engine.py`'s `PGVector(...)` runs with `create_extension` defaulting to
+      `True`, so it self-provisions the extension on first connect. Confirmed via a real
+      backend boot against `database`: Alembic's initial migration ran, `PGVector` init didn't
+      raise, and `/api/health` returned 200. If this ever needs re-checking by hand, there's no
+      local `psql`/SSH key on this machine — use the `database` service's private connection
+      details (`railway variable list --service database`) from a machine that has one, or
+      attach a public TCP proxy first with `railway domain` / a manual proxy add.
 - [x] **Backend service created and wired to GitHub.** Service `backend` added via
       `railway add --repo Jomar77/jncrd.dev --branch main --service backend` — this worked
       without a dashboard step since the Railway GitHub App already had repo access from
@@ -46,19 +54,14 @@ decision, a secret, or an external account — none of it can be done from the r
       list --service backend --json`):
   | Variable | Value |
   |---|---|
-  | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-  | `VECTOR_DB_URL` | `postgresql+psycopg://${{Postgres.PGUSER}}:${{Postgres.PGPASSWORD}}@${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}` — psycopg3 scheme, built from Postgres's own variables so it stays correct if credentials rotate |
+  | `DATABASE_URL` | `postgresql://${{database.POSTGRES_USER}}:${{database.POSTGRES_PASSWORD}}@${{database.RAILWAY_PRIVATE_DOMAIN}}:5432/${{database.POSTGRES_DB}}` |
+  | `VECTOR_DB_URL` | `postgresql+psycopg://${{database.POSTGRES_USER}}:${{database.POSTGRES_PASSWORD}}@${{database.RAILWAY_PRIVATE_DOMAIN}}:5432/${{database.POSTGRES_DB}}` — psycopg3 scheme |
   | `VECTOR_COLLECTION_NAME` | `resume_vectors` |
   | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` |
-- [ ] **Set these secrets yourself** (not pulled from local `.env` or fabricated —
-      set them directly with `railway variable set KEY=value --service backend`, or via
-      the dashboard):
-  | Variable | Value |
-  |---|---|
-  | `OPENAI_API_KEY` | your real key |
-  | `RESEND_API_KEY` | your real key |
-  | `WEBHOOK_SECRET` | shared secret with `auto-apply-jobs` (not the local `test_secret_for_local_dev` value) |
-  | `JWT_SECRET_KEY` | generate a strong random value — do **not** ship the code default |
+- [x] **Secrets set.** `OPENAI_API_KEY`, `RESEND_API_KEY`, `WEBHOOK_SECRET`, and
+      `JWT_SECRET_KEY` are all set on `backend` (set directly by hand — never pulled from
+      local `.env` or fabricated). Confirmed present via `railway variable list --service
+      backend --json` (checked key existence only, values were never printed).
 - [x] **Healthcheck set.** `deploy.healthcheckPath = /api/health`.
 - [x] **Replicas pinned to 1.** `deploy.numReplicas = 1`. The OTP-cleanup loop and slowapi
       rate limiter are in-process/in-memory — running more than one instance would give each
