@@ -1,0 +1,19 @@
+[
+  {
+    "sheet": 1,
+    "components": [
+      "About",
+      "AuthGate",
+      "ChatBubble",
+      "ConsentBanner",
+      "Contact",
+      "Experience",
+      "HeroChat",
+      "Navbar",
+      "Projects",
+      "SuggestedPrompts",
+      "TechStack",
+      "Values"
+    ]
+  }
+]

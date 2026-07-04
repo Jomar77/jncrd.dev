@@ -1,0 +1,9 @@
+{
+  "namespace": "JncrdDev",
+  "source": "jncrd-dev@0.0.0",
+  "shape": "package",
+  "provider": "ChakraProvider",
+  "componentCount": 12,
+  "skippedStoryIds": [],
+  "runtimeFontPrefixes": []
+}
