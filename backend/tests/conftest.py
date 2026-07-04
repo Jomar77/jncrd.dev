@@ -12,6 +12,11 @@ sys.modules['langchain_openai'] = MagicMock()
 sys.modules['langchain_postgres'] = MagicMock()
 sys.modules['langchain_postgres.vectorstores'] = MagicMock()
 
+# Mock Resend so tests never send real emails, regardless of whether a real
+# RESEND_API_KEY is set in the environment running pytest.
+import resend
+resend.Emails.send = MagicMock(return_value={"id": "test-mock-email-id"})
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
