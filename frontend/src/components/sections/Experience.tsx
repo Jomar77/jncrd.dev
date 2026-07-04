@@ -19,12 +19,21 @@ const MotionBox = motion(Box);
 const experiences = [
   {
     period: 'January 2026 - Present',
-    company: 'New era Techology',
+    company: 'New Era Technology',
     role: 'Support Engineer',
     points: [
-      'Resolved 90% of student and staff hardware and software issues, providing technical troubleshooting and system resolution.',
-      'Managed database queries and catalogued over 5,000 materials using specialized database software.',
-      'Supported campus-wide users with network access, software installations, and hardware setups.',
+      'Resolved 50+ technical incidents weekly while maintaining 100% SLA compliance, troubleshooting C# and .NET software bugs.',
+      'Restored service availability within 10 minutes of outages through systematic diagnostics across cloud platforms.',
+      'Communicated complex technical fixes clearly to stakeholders, driving consistently high customer satisfaction.',
+    ],
+  },
+  {
+    period: 'August 2025',
+    company: 'Client Projects',
+    role: 'Freelance Web Developer',
+    points: [
+      'Built custom dashboards with HTML, CSS, and JavaScript to streamline client ordering and inquiries.',
+      'Engineered headless WordPress applications with React, enabling seamless content handovers for clients.',
     ],
   },
 ];
@@ -51,7 +60,6 @@ function ExperienceItem({ exp, index, isInView }: ExperienceItemProps) {
       role="button"
       tabIndex={0}
       _hover={{ bg: 'var(--glow-primary-dim)' }}
-      transition_css="background 0.3s"
     >
       <Text fontSize="lg" fontWeight="300" color="whiteAlpha.500" mb={1}>
         {exp.period}
