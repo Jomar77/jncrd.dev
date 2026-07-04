@@ -18,8 +18,8 @@ const MotionBox = motion(Box);
 
 const experiences = [
   {
-    period: '2023 – Present',
-    company: 'Southern Institute of Technology',
+    period: 'January 2026 - Present',
+    company: 'New era Techology',
     role: 'Support Engineer',
     points: [
       'Resolved 90% of student and staff hardware and software issues, providing technical troubleshooting and system resolution.',

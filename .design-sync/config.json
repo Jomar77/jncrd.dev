@@ -1,0 +1,33 @@
+{
+  "projectId": "48d2998a-bdc9-4582-a3ff-156400f38fc1",
+  "shape": "package",
+  "pkg": "jncrd-dev",
+  "globalName": "JncrdDev",
+  "cssEntry": "src/index.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "componentSrcMap": {
+    "Navbar": "src/components/layout/Navbar.tsx",
+    "About": "src/components/sections/About.tsx",
+    "Contact": "src/components/sections/Contact.tsx",
+    "Experience": "src/components/sections/Experience.tsx",
+    "Projects": "src/components/sections/Projects.tsx",
+    "TechStack": "src/components/sections/TechStack.tsx",
+    "Values": "src/components/sections/Values.tsx",
+    "HeroChat": "src/components/HeroChat.tsx",
+    "ConsentBanner": "src/components/ConsentBanner.tsx",
+    "AuthGate": "src/components/chat/AuthGate.tsx",
+    "ChatBubble": "src/components/chat/ChatBubble.tsx",
+    "SuggestedPrompts": "src/components/chat/SuggestedPrompts.tsx",
+    "App": null,
+    "Home": null,
+    "Compliance": null,
+    "OTPCompliance": null
+  },
+  "provider": {
+    "component": "ChakraProvider",
+    "props": { "theme": { "$ref": "appTheme" } }
+  },
+  "overrides": {
+    "Navbar": { "cardMode": "single", "viewport": "1200x260" }
+  }
+}
