@@ -18,6 +18,13 @@ async def sync_resume(
     x_webhook_signature: str = Header(None),
     x_webhook_timestamp: str = Header(None)
 ):
+    """Receive resume data from auto-apply-jobs and embed it into pgvector.
+
+    Requires an HMAC-SHA256 signature (`X-Webhook-Signature: sha256=<hex>`) over
+    the raw request body, keyed with WEBHOOK_SECRET, plus a recent
+    `X-Webhook-Timestamp` (within WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS) to guard
+    against replay. Only payload version 1 is currently supported.
+    """
     if not WEBHOOK_SECRET:
         raise HTTPException(status_code=500, detail="Webhook secret not configured on server.")
 

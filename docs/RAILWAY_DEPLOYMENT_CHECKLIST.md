@@ -22,38 +22,70 @@ decision, a secret, or an external account — none of it can be done from the r
 
 ## Railway setup
 
-- [ ] Create the Railway project, add a Postgres service, and **enable the `pgvector`
-      extension** on it (this restarts the DB — do it before pointing real traffic at it).
-- [ ] Add the backend service: builder = `DOCKERFILE`, dockerfile path =
-      `backend/Dockerfile`, root directory = `backend`.
-- [ ] Set these variables on the backend service:
+- [x] **Project + Postgres created.** Project `jncrd.dev` exists in the "Jomar's Projects"
+      workspace. The original `Postgres` service (`ghcr.io/railwayapp-templates/postgres-ssl:18`)
+      does **not** ship the `vector` extension — the earlier checklist entry claiming it was
+      "confirmed available" was wrong. A Railway-template pgvector service was tried next
+      (`railway deploy --template postgres-with-pgvector-engine`) but the marketplace wrapper
+      wasn't recognized by `railway connect`/`railway ssh`, so it was abandoned too. Settled on
+      a manually-configured `database` service: empty service + `source.image =
+      pgvector/pgvector:pg18` + an attached volume, with `POSTGRES_DB`/`POSTGRES_USER`/
+      `POSTGRES_PASSWORD`/`PGDATA` set directly (a plain Docker deploy has none of the
+      `PG*`/`DATABASE_URL` convenience variables the managed plugin gives you for free — build
+      the connection string from `POSTGRES_USER`/`POSTGRES_PASSWORD`/`POSTGRES_DB`/
+      `RAILWAY_PRIVATE_DOMAIN` instead). `backend`'s `DATABASE_URL` and `VECTOR_DB_URL`
+      reference `${{database.*}}`. The old `Postgres` and template `pgvector` services have
+      been deleted — only `database` and `backend` remain in the project.
+- [x] **`pgvector` extension confirmed working.** No manual `CREATE EXTENSION` needed —
+      `backend/rag_engine.py`'s `PGVector(...)` runs with `create_extension` defaulting to
+      `True`, so it self-provisions the extension on first connect. Confirmed via a real
+      backend boot against `database`: Alembic's initial migration ran, `PGVector` init didn't
+      raise, and `/api/health` returned 200. If this ever needs re-checking by hand, there's no
+      local `psql`/SSH key on this machine — use the `database` service's private connection
+      details (`railway variable list --service database`) from a machine that has one, or
+      attach a public TCP proxy first with `railway domain` / a manual proxy add.
+- [x] **Backend service created and wired to GitHub.** Service `backend` added via
+      `railway add --repo Jomar77/jncrd.dev --branch main --service backend` — this worked
+      without a dashboard step since the Railway GitHub App already had repo access from
+      other projects. Configured `source.rootDirectory = backend`, `build.builder =
+      DOCKERFILE`, `build.dockerfilePath = backend/Dockerfile` (dockerfilePath is relative
+      to the **repo root**, not rootDirectory — don't nest it under `backend/` again).
+- [x] **Non-secret variables set** on the backend service (verified via `railway variable
+      list --service backend --json`):
   | Variable | Value |
   |---|---|
-  | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-  | `VECTOR_DB_URL` | same as above, **but rewrite the scheme** to `postgresql+psycopg://` (langchain-postgres needs psycopg3) |
+  | `DATABASE_URL` | `postgresql://${{database.POSTGRES_USER}}:${{database.POSTGRES_PASSWORD}}@${{database.RAILWAY_PRIVATE_DOMAIN}}:5432/${{database.POSTGRES_DB}}` |
+  | `VECTOR_DB_URL` | `postgresql+psycopg://${{database.POSTGRES_USER}}:${{database.POSTGRES_PASSWORD}}@${{database.RAILWAY_PRIVATE_DOMAIN}}:5432/${{database.POSTGRES_DB}}` — psycopg3 scheme |
   | `VECTOR_COLLECTION_NAME` | `resume_vectors` |
-  | `OPENAI_API_KEY` | your real key |
-  | `RESEND_API_KEY` | your real key |
-  | `WEBHOOK_SECRET` | shared secret with `auto-apply-jobs` (not the local `test_secret_for_local_dev` value) |
-  | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` (or your preference) |
-  | `JWT_SECRET_KEY` | generate a strong random value — do **not** ship the code default |
-- [ ] Set `deploy.healthcheckPath` to `/api/health` (endpoint already exists in `main.py`).
+  | `WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS` | `300` |
+- [x] **Secrets set.** `OPENAI_API_KEY`, `RESEND_API_KEY`, `WEBHOOK_SECRET`, and
+      `JWT_SECRET_KEY` are all set on `backend` (set directly by hand — never pulled from
+      local `.env` or fabricated). Confirmed present via `railway variable list --service
+      backend --json` (checked key existence only, values were never printed).
+- [x] **Healthcheck set.** `deploy.healthcheckPath = /api/health`.
+- [x] **Replicas pinned to 1.** `deploy.numReplicas = 1`. The OTP-cleanup loop and slowapi
+      rate limiter are in-process/in-memory — running more than one instance would give each
+      replica its own rate-limit counters and OTP cleanup timer, causing inconsistent
+      behavior. Don't raise this without moving that state to the database or Redis first.
 - [ ] Add your custom domain (`railway domain api.jncrd.dev --service backend`) and create
       the returned CNAME record with your DNS provider.
-- [ ] **Keep the backend service at 1 replica.** The OTP-cleanup loop and slowapi rate
-      limiter are in-process/in-memory — running more than one instance will give each
-      replica its own rate-limit counters and OTP cleanup timer, causing inconsistent
-      behavior.
 
 ## After the backend is live
 
-- [ ] Point `auto-apply-jobs`'s resume-sync webhook at the new public backend URL, using
-      the same `WEBHOOK_SECRET` you set above.
-- [ ] Watch the first deploy's logs closely (`railway logs --service backend`) — if
-      Alembic migrations fail on startup, the app now logs the full traceback (previously
-      just a one-line print) and falls back to `create_all`, which won't match your
-      migration history going forward. Fix the underlying migration issue rather than
-      relying on that fallback long-term.
+- [x] **Resume sync confirmed working (2026-07-04).** `auto-apply-jobs`'s
+      `PortfolioSync:WebhookUrl` points at
+      `https://backend-production-3e50.up.railway.app/api/sync/resume` and the secrets
+      match. A profile save in JobMatchAI (running locally) fired the interceptor webhook;
+      Railway HTTP logs show `POST /api/sync/resume → 200` in ~8s, which per
+      `routers/sync.py` means embeddings were computed and written to the
+      `resume_vectors` collection. Note: the sync fires automatically on any EF Core save
+      to `UserProfile`/`ProfessionalMemory`/`SkillProfile` for the configured
+      `PortfolioSync:UserId` — there is no manual "sync now" endpoint. That UserId maps to
+      the `test@test.com` account, which is where the real resume data (334 memories)
+      lives.
+- [x] **First deploy verified.** Alembic ran `initial_schema` cleanly against the new
+      `database` service (no `create_all` fallback), `PGVector` self-provisioned the
+      `vector` extension, and `/api/health` returns 200.
 - [ ] Confirm CORS works from the real frontend origin — allowed origins are now
       `https://jncrd.dev` and `https://www.jncrd.dev` (the previous entry was missing the
       scheme and would never have matched).

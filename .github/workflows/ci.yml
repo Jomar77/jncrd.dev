@@ -30,6 +30,15 @@ jobs:
 
       - name: Run pytest
         run: uv run pytest
+        env:
+          # conftest.py does `from backend.main import app`, which requires the
+          # repo root (parent of backend/) on PYTHONPATH since tests run with
+          # backend/ as the working directory.
+          PYTHONPATH: ${{ github.workspace }}
+          # Settings.jwt_secret_key has no default (intentionally, to prevent
+          # an insecure fallback in prod) and there's no .env file in CI, so it
+          # must be supplied directly. Not a real secret -- test-only value.
+          JWT_SECRET_KEY: ci-test-only-jwt-secret-key-not-a-real-secret-32b
 
   frontend-lint-build:
     name: Frontend lint & build

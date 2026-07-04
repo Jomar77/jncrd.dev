@@ -8,7 +8,7 @@ backend_dir = os.path.dirname(os.path.abspath(__file__))
 load_dotenv(os.path.join(backend_dir, ".env"))
 
 class Settings(BaseSettings):
-    jwt_secret_key: str = "your-super-secret-key-please-change-in-prod"
+    jwt_secret_key: str
     database_url: str = "postgresql://user:password@localhost/dbname"
     vector_db_url: Optional[str] = None
     vector_collection_name: str = "resume_vectors"

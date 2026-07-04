@@ -101,9 +101,11 @@ def process_and_embed_resume(payload: ResumeSyncPayload):
         chunk = f"Skill Profile: {sp.name}\nYears Experience: {sp.yearsExperience}\nSkills: {', '.join(sp.skills)}"
         chunks.append(chunk)
 
-    # Clear old data
+    # Compute embeddings before touching existing data. If this fails (e.g. an
+    # OpenAI outage or rate limit), the old collection is left intact instead
+    # of being wiped out first, which would otherwise empty the chatbot's
+    # knowledge base until the next successful sync.
+    computed_embeddings = vectorstore.embedding_function.embed_documents(chunks)
+
     clear_collection()
-    
-    # Insert new data
-    if chunks:
-        vectorstore.add_texts(texts=chunks)
+    vectorstore.add_embeddings(texts=chunks, embeddings=computed_embeddings)
