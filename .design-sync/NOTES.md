@@ -34,6 +34,15 @@ Repo-specific gotchas for future syncs. First sync: 2026-07-04, project
 - (none recorded — 12/12 render cleanly; ConsentBanner + SuggestedPrompts
   show the floor card by scope choice, not failure)
 
+## Re-sync history
+- 2026-07-05: remote project was missing `_ds_sync.json` and `_preview/*.js`
+  (the 2026-07-04 first sync's upload never reached its final steps). No
+  anchor → this re-sync treated it as full first-sync scope, reviewed
+  `list_files` for orphans (found none — `deletePaths: []`), and did a full
+  build+validate+capture+upload. All 7 authored previews carried forward
+  `good` (0 cleared) since `frontend/src` hadn't changed since the last
+  commit. Project now has a complete `_ds_sync.json` anchor.
+
 ## Re-sync risks
 - `dsEntry.ts` and `componentSrcMap` are parallel lists maintained by hand —
   a component added to the app but not to both will silently not sync.
