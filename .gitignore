@@ -35,3 +35,17 @@ venv
 
 # Git worktrees
 .worktrees
+
+# Databases (local/test artifacts)
+*.db
+
+# Pytest cache
+.pytest_cache
+
+# Claude session-local files (per-machine, not shared)
+STATUS.md
+SESSION_NOTES.md
+
+# Claude worktrees (if ever used)
+.claude/worktrees/
+.claude/settings.local.json
