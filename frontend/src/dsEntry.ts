@@ -14,6 +14,9 @@ export { ConsentBanner } from './components/ConsentBanner';
 export { AuthGate } from './components/chat/AuthGate';
 export { ChatBubble } from './components/chat/ChatBubble';
 export { SuggestedPrompts } from './components/chat/SuggestedPrompts';
+export { default as SeasonalMark } from './components/SeasonalMark';
+// Season helpers SeasonalMark consumers use to pick a season/accent.
+export { getNewZealandSeason, SEASONAL_MARK_ACCENTS } from './utils/season';
 
 export { ChakraProvider } from '@chakra-ui/react';
 export { default as appTheme } from './theme';

@@ -16,6 +16,8 @@ import { ChakraProvider, appTheme, Navbar, Projects, Box } from 'jncrd-dev';
 
 Sections (`About`, `Projects`, `Experience`, `TechStack`, `Values`, `Contact`) animate in on scroll via framer-motion. In any static render context, set `MotionGlobalConfig.skipAnimations = true` (exported from this bundle) first, or content stays at opacity 0. `Navbar` is `position: fixed` — place it inside a `position: relative` container when it must stay inside a frame.
 
+`SeasonalMark` renders a small animated WebGL emblem for a season: `<SeasonalMark season="winter" />` (`season` is required: `"winter" | "spring" | "summer" | "autumn"`; optional `size` in px, default 96, and `accent` hex color). Pick the current season with the exported `getNewZealandSeason()`; per-season default accents live in the exported `SEASONAL_MARK_ACCENTS` map.
+
 ## Styling idiom: Chakra style props with theme tokens (no utility-class system)
 Do not invent CSS classes. Style layout glue with the exported Chakra primitives (`Box`, `Flex`, `HStack`, `VStack`, `Stack`, `SimpleGrid`, `Container`, `Heading`, `Text`, `Link`, `Badge`, `Tag`, `Divider`, `Button`, `IconButton`, `Input`, `Textarea`, `Collapse`) and these theme token strings:
 

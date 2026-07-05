@@ -35,6 +35,17 @@ Repo-specific gotchas for future syncs. First sync: 2026-07-04, project
   show the floor card by scope choice, not failure)
 
 ## Re-sync history
+- 2026-07-05 (evening): added `SeasonalMark` (13th component, group `general`) —
+  new dsEntry export + componentSrcMap entry + authored preview (4 seasons +
+  size/accent variant). It's a Three.js WebGL canvas and captures FINE in
+  headless chromium (SwiftShader; first frame renders despite the frozen
+  clock) — no override needed. `three` is now bundled (bundle ~2.1 MB, up from
+  the pre-three size). Also exported `getNewZealandSeason` +
+  `SEASONAL_MARK_ACCENTS` and added a SeasonalMark paragraph to
+  conventions.md (all names re-validated against the build). 12 components
+  carried verified-by-upload; render check 13/13; deletePaths empty.
+  The EPERM-rm-on-ds-bundle gotcha fired again (shell parked in ds-bundle
+  during a validation grep) — cd out fixed it, as documented above.
 - 2026-07-05: remote project was missing `_ds_sync.json` and `_preview/*.js`
   (the 2026-07-04 first sync's upload never reached its final steps). No
   anchor → this re-sync treated it as full first-sync scope, reviewed

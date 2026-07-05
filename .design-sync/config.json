@@ -18,6 +18,7 @@
     "AuthGate": "src/components/chat/AuthGate.tsx",
     "ChatBubble": "src/components/chat/ChatBubble.tsx",
     "SuggestedPrompts": "src/components/chat/SuggestedPrompts.tsx",
+    "SeasonalMark": "src/components/SeasonalMark.tsx",
     "App": null,
     "Home": null,
     "Compliance": null,
