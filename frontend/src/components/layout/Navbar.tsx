@@ -12,7 +12,9 @@ import {
   useDisclosure,
 } from '@chakra-ui/react';
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion';
-import { FiMenu, FiX, FiTerminal } from 'react-icons/fi';
+import { FiMenu, FiX } from 'react-icons/fi';
+import { getNewZealandSeason } from '@/utils/season';
+import SeasonalMark from '@/components/SeasonalMark';
 
 const MotionBox = motion(Box);
 
@@ -25,6 +27,7 @@ const navLinks = [
 ];
 
 export default function Navbar() {
+  const [season] = useState(() => getNewZealandSeason());
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { isOpen, onToggle, onClose } = useDisclosure();
@@ -64,9 +67,7 @@ export default function Navbar() {
             {/* Logo */}
             <Link href="#hero" _hover={{ textDecoration: 'none' }}>
               <HStack spacing={2}>
-                <Box color="brand.400">
-                  <FiTerminal size={20} />
-                </Box>
+                <SeasonalMark season={season} size={26} />
                 <Text fontWeight="700" fontSize="lg" color="whiteAlpha.900" letterSpacing="-0.02em">
                   jncrd
                   <Text as="span" color="brand.400">.dev</Text>

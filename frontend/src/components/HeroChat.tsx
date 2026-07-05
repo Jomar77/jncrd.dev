@@ -23,6 +23,8 @@ import { useConsent } from '@/hooks/useConsent';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
 import { SuggestedPrompts } from '@/components/chat/SuggestedPrompts';
+import { getNewZealandSeason } from '@/utils/season';
+import SeasonalMark from '@/components/SeasonalMark';
 
 const MotionBox = motion(Box);
 const MotionFlex = motion(Flex);
@@ -35,6 +37,7 @@ const SUGGESTED_PROMPTS = [
 ];
 
 export default function HeroChat({ onScrollDown }: { onScrollDown: () => void }) {
+  const [season] = useState(() => getNewZealandSeason());
   const [isBackupMode, setIsBackupMode] = useState(false);
 
   const auth = useAuth(() => setIsBackupMode(true));
@@ -61,9 +64,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
           {chat.showWelcome && chat.messages.length === 0 && (
             <MotionBox initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.6 }} textAlign="center" mb={8}>
               <HStack justify="center" mb={4}>
-                <Box p={3} borderRadius="xl" bg="brand.500" className="glow-purple">
-                  <FiTerminal size={28} color="white" />
-                </Box>
+                <SeasonalMark season={season} size={132} />
               </HStack>
               <Heading as="h1" fontSize={{ base: '2xl', md: '4xl', lg: '5xl' }} fontWeight="800" mb={3} lineHeight="1.1">
                 <Text as="span" className="gradient-text">Hi, I'm Jomar.</Text>

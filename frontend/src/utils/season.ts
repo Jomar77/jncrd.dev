@@ -1,10 +1,19 @@
+export type Season = 'winter' | 'spring' | 'summer' | 'autumn';
+
+export const SEASONAL_MARK_ACCENTS: Record<Season, string> = {
+  spring: '#93a98f',
+  summer: '#c2a15c',
+  autumn: '#b5825f',
+  winter: '#9db4bd',
+};
+
 /**
  * Detect the current season in New Zealand based on Pacific/Auckland timezone.
  * Returns 'winter' | 'spring' | 'summer' | 'autumn'.
  *
  * Supports URL override, e.g., ?season=winter for testing.
  */
-export function getNewZealandSeason(): 'winter' | 'spring' | 'summer' | 'autumn' {
+export function getNewZealandSeason(): Season {
   // Check URL override first
   if (typeof window !== 'undefined') {
     const params = new URLSearchParams(window.location.search);
