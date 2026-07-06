@@ -5,6 +5,7 @@ import { useAwayTabTitle } from '@/hooks/useAwayTabTitle';
 import Home from '@/pages/Home';
 import Compliance from '@/pages/Compliance';
 import OTPCompliance from '@/pages/OTPCompliance';
+import MobileView from '@/pages/MobileView';
 import { ConsentBanner } from '@/components/ConsentBanner';
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/compliance" element={<Compliance />} />
         <Route path="/otp-compliance" element={<OTPCompliance />} />
+        <Route path="/mobile-view" element={<MobileView />} />
       </Routes>
       <ConsentBanner />
     </BrowserRouter>
