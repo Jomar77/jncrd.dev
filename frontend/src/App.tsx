@@ -1,12 +1,15 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useEffect } from 'react';
 import { getNewZealandSeason } from '@/utils/season';
+import { useAwayTabTitle } from '@/hooks/useAwayTabTitle';
 import Home from '@/pages/Home';
 import Compliance from '@/pages/Compliance';
 import OTPCompliance from '@/pages/OTPCompliance';
 import { ConsentBanner } from '@/components/ConsentBanner';
 
 function App() {
+  useAwayTabTitle();
+
   useEffect(() => {
     const season = getNewZealandSeason();
     const classes = ['theme-winter', 'theme-spring', 'theme-summer', 'theme-autumn'];
