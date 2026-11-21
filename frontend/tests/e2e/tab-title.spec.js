@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-const ORIGINAL_TITLE = 'Jomar Nacorda — Software Engineer & Systems Builder';
-const AWAY_TITLE = '👋 Come back — Jomar has more to show you!';
+const ORIGINAL_TITLE = 'Jomar Nacorda | Software Engineer & Systems Builder';
+const AWAY_TITLE = '👋 Come back! Jomar has more to show you.';
 
 // Playwright can't truly background a tab, so we emulate the Page Visibility
 // API: override visibilityState/hidden and fire visibilitychange.

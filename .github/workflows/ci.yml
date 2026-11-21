@@ -1,20 +1,45 @@
 name: CI
 
+# Manual only. To re-enable automatic CI, add under `on:`:
+#   push:
+#     branches: [main, dev]
+#   pull_request:
+#     branches: [main, dev]
 on:
-  push:
-    branches: [main, dev]
-  pull_request:
-    branches: [main, dev]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref/SHA to test (blank = selected branch)
+        type: string
+        default: ""
+      run_e2e:
+        description: Run Playwright smoke test
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        default: ""
+      run_e2e:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
 
 jobs:
   backend-tests:
     name: Backend tests (pytest)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v3
@@ -43,11 +68,14 @@ jobs:
   frontend-lint-build:
     name: Frontend lint & build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -68,12 +96,16 @@ jobs:
   e2e-smoke:
     name: Playwright smoke test (frontend only)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: frontend-lint-build
+    if: inputs.run_e2e
     defaults:
       run:
         working-directory: frontend
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -92,7 +124,7 @@ jobs:
       # UI against Vite's dev server with no backend. webhook-data.spec.js
       # needs a live backend, a real Postgres+pgvector instance, and a real
       # OPENAI_API_KEY to get a genuine chat completion, so it's deliberately
-      # left out of push/PR CI (no infra or paid API calls here). Run it
+      # left out of this workflow (no infra or paid API calls here). Run it
       # locally per docs/DATABASE_SEPARATION_TODO.md, or promote it to a
       # workflow_dispatch job with service containers + secrets later.
       - name: Run smoke e2e test

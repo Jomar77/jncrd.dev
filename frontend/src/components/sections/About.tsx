@@ -89,10 +89,10 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.800" lineHeight="1.8" mb={6}>
-              I am a motivated software engineer with experience in application development and technical support. I have led a full-stack development team and successfully delivered projects while maintaining high standards of quality and collaboration.
+              I am a motivated software engineer with experience in application development and technical support. I have led a full-stack development team and delivered projects with a focus on quality and collaboration.
             </Text>
             <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.800" lineHeight="1.8" mb={6}>
-              I have hands-on experience in building event-driven systems, optimizing database queries, and setting up automated CI/CD pipelines. What sets me apart is my ability to bridge software design with operational efficiency, making every project faster, smarter, and more robust.
+              I have hands-on experience in building event-driven systems, optimizing database queries, and setting up automated CI/CD pipelines. I bridge software design with operational efficiency to make projects faster.
             </Text>
 
             {/* Highlight tags */}

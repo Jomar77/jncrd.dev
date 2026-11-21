@@ -1,0 +1,74 @@
+# Manual deploy: gh workflow run cd.yml -f target=both
+# Production only, from main. Runs CI on the same SHA first.
+# TEMPLATE NOTES (when copying to another repo): change `working-directory: backend`,
+# Node/Python versions in ci.yml, and the RAILWAY_SERVICE / VERCEL_* variables.
+name: CD
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [backend, frontend, both]
+        default: both
+      run_e2e:
+        description: Run Playwright smoke in CI first
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ github.sha }}
+      run_e2e: ${{ inputs.run_e2e }}
+
+  deploy-backend:
+    name: Deploy backend (Railway)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && (inputs.target == 'backend' || inputs.target == 'both')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    defaults:
+      run:
+        working-directory: backend # Dockerfile build context
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Install Railway CLI
+        run: npm i -g @railway/cli
+      - name: Deploy
+        run: railway up --service "$RAILWAY_SERVICE" --ci
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} # project token (production env secret)
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+
+  deploy-frontend:
+    name: Deploy frontend (Vercel)
+    needs: ci
+    if: github.ref == 'refs/heads/main' && (inputs.target == 'frontend' || inputs.target == 'both')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      # Runs from repo root: assumes Vercel dashboard Root Directory = `frontend`.
+      # If it is blank, add `defaults: run: working-directory: frontend` to this job.
+      - name: Deploy (remote build)
+        run: npx vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}

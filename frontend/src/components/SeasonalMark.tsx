@@ -41,7 +41,6 @@ export default function SeasonalMark({ season, size = 96, accent }: SeasonalMark
     scene.add(group);
 
     let sunMat: THREE.MeshStandardMaterial | undefined;
-    let petals: { mesh: THREE.Mesh; angle: number }[] = [];
 
     const makeMaterial = (emissive = false) => {
       const mat = new THREE.MeshStandardMaterial({
@@ -119,20 +118,26 @@ export default function SeasonalMark({ season, size = 96, accent }: SeasonalMark
     };
 
     const buildSpring = () => {
-      const petalMat = makeMaterial();
-      petals = [];
-      for (let i = 0; i < 5; i++) {
-        const a = Math.PI / 2 + (i * Math.PI * 2) / 5;
-        const p = new THREE.Mesh(addDisposableGeometry(new THREE.SphereGeometry(0.42, 24, 24)), petalMat);
-        p.scale.set(0.55, 1, 0.4);
-        p.position.set(0.8 * Math.cos(a), 0.8 * Math.sin(a), 0);
-        p.rotation.z = a - Math.PI / 2;
-        petals.push({ mesh: p, angle: a });
-        group.add(p);
-      }
-      const centerMat = makeMaterial(true);
-      centerMat.emissiveIntensity = 0.25;
-      group.add(new THREE.Mesh(addDisposableGeometry(new THREE.SphereGeometry(0.3, 24, 24)), centerMat));
+      // sprout: stem + two leaves
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 1.1);
+      shape.quadraticCurveTo(0.85, 0.15, 0, -1.0);
+      shape.quadraticCurveTo(-0.85, 0.15, 0, 1.1);
+      const geo = addDisposableGeometry(
+        new THREE.ExtrudeGeometry(shape, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 })
+      );
+      geo.center();
+      const mat = makeMaterial();
+      [-1, 1].forEach((s) => {
+        const leaf = new THREE.Mesh(geo, mat);
+        leaf.scale.setScalar(0.6);
+        leaf.position.set(s * 0.5, 0.45, 0);
+        leaf.rotation.z = -s * 0.8;
+        group.add(leaf);
+      });
+      const stem = new THREE.Mesh(addDisposableGeometry(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 8)), mat);
+      stem.position.y = -0.55;
+      group.add(stem);
     };
 
     switch (season) {
@@ -175,12 +180,8 @@ export default function SeasonalMark({ season, size = 96, accent }: SeasonalMark
         group.rotation.z = amp * Math.sin(t * (1.2 + k));
         group.rotation.y = 0.3 * Math.sin(t * 0.5);
       } else {
-        group.rotation.z += 0.002 + 0.016 * k;
-        group.rotation.y = 0.3 * Math.sin(t * 0.35);
-        const r = 0.8 + 0.24 * k;
-        petals.forEach(({ mesh, angle }) => {
-          mesh.position.set(r * Math.cos(angle), r * Math.sin(angle), 0);
-        });
+        group.rotation.z = (0.08 + 0.2 * k) * Math.sin(t * 1.4);
+        group.rotation.y = 0.5 * Math.sin(t * 0.5);
       }
 
       renderer.render(scene, camera);
