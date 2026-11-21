@@ -1,0 +1,90 @@
+name: Run tests
+
+# Every push and PR. workflow_call lets cd.yml re-run it before deploying.
+on: [push, pull_request, workflow_call]
+
+permissions:
+  contents: read
+
+jobs:
+  linting-eslint:
+    name: Lint (eslint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  frontend-build:
+    name: Build (vite)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  unit-tests:
+    name: Backend tests (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv python install 3.11
+      - run: uv sync --frozen
+      - run: uv run pytest
+        env:
+          # conftest.py does `from backend.main import app`: repo root must be on PYTHONPATH.
+          PYTHONPATH: ${{ github.workspace }}
+          # Test-only value, not a real secret.
+          JWT_SECRET_KEY: ci-test-only-jwt-secret-key-not-a-real-secret-32b
+
+  e2e-smoke:
+    name: Playwright smoke (frontend only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # chat.spec.js only: runs against Vite with no backend. webhook-data.spec.js
+      # needs Postgres + a real OPENAI_API_KEY, so it stays out of CI.
+      - run: npx playwright test tests/e2e/chat.spec.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7

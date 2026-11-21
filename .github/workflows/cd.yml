@@ -1,7 +1,7 @@
 # Manual deploy: gh workflow run cd.yml -f target=both
 # Production only, from main. Runs CI on the same SHA first.
 # TEMPLATE NOTES (when copying to another repo): change `working-directory: backend`,
-# Node/Python versions in ci.yml, and the RAILWAY_SERVICE / VERCEL_* variables.
+# Node/Python versions in run-tests.yml, and the RAILWAY_SERVICE / VERCEL_* variables.
 name: CD
 
 on:
@@ -12,10 +12,6 @@ on:
         type: choice
         options: [backend, frontend, both]
         default: both
-      run_e2e:
-        description: Run Playwright smoke in CI first
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -26,10 +22,7 @@ concurrency:
 
 jobs:
   ci:
-    uses: ./.github/workflows/ci.yml
-    with:
-      ref: ${{ github.sha }}
-      run_e2e: ${{ inputs.run_e2e }}
+    uses: ./.github/workflows/run-tests.yml
 
   deploy-backend:
     name: Deploy backend (Railway)
