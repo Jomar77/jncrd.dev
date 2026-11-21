@@ -17,12 +17,12 @@ const values = [
   {
     num: '01',
     title: 'Systems-First Architecture',
-    caption: 'Design the whole before the parts — boundaries, contracts, failure modes.',
+    caption: 'Design the whole before the parts: boundaries, contracts, failure modes.',
   },
   {
     num: '02',
     title: 'Data & Analytics Focus',
-    caption: 'Decisions traced to numbers, not hunches.',
+    caption: 'Decisions backed by numbers.',
   },
   {
     num: '03',

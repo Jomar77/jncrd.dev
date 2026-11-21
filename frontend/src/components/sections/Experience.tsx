@@ -76,7 +76,7 @@ function ExperienceItem({ exp, index, isInView }: ExperienceItemProps) {
       <Flex justify="space-between" align="center">
         <Heading as="h3" fontSize={{ base: 'xl', md: '2xl' }} fontWeight="600" color="whiteAlpha.900">
           {exp.company}
-          <Text as="span" color="brand.300" fontWeight="500"> — </Text>
+          <Text as="span" color="brand.300" fontWeight="500">, </Text>
           <Text as="span" color="whiteAlpha.700" fontWeight="400" fontSize={{ base: 'lg', md: 'xl' }}>
             {exp.role}
           </Text>

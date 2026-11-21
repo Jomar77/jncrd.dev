@@ -132,45 +132,45 @@
 
 /* Spring Theme Placeholder (September - November) */
 .theme-spring {
-  --brand-50: #fdf2f8;
-  --brand-100: #fce7f3;
-  --brand-200: #fbcfe8;
-  --brand-300: #f472b6;
-  --brand-400: #db2777;
-  --brand-500: #ec4899; /* pink base */
-  --brand-600: #be185d;
-  --brand-700: #9d174d;
-  --brand-800: #831843;
-  --brand-900: #500724;
+  --brand-50: #f0fdf4;
+  --brand-100: #dcfce7;
+  --brand-200: #bbf7d0;
+  --brand-300: #4ade80;
+  --brand-400: #16a34a;
+  --brand-500: #22c55e; /* green base */
+  --brand-600: #15803d;
+  --brand-700: #166534;
+  --brand-800: #14532d;
+  --brand-900: #052e16;
 
-  --accent-cyan: #34d399; /* emerald green accent */
-  --accent-pink: #ec4899;
+  --accent-cyan: #2dd4bf; /* emerald green accent */
+  --accent-pink: #22c55e;
   --accent-green: #10b981;
-  --accent-orange: #f59e0b;
+  --accent-orange: #a3e635;
 
-  --surface-dark: #090507;
-  --surface-card: #150e12;
-  --surface-card-hover: #22161d;
-  --surface-border: #35212c;
-  --surface-border-light: #4c2f3f;
+  --surface-dark: #050907;
+  --surface-card: #0e1511;
+  --surface-card-hover: #17221b;
+  --surface-border: #21352a;
+  --surface-border-light: #2f4a3a;
 
-  --selection-bg: rgba(236, 72, 153, 0.4);
-  --gradient-start: #ec4899;
-  --gradient-end: #34d399;
+  --selection-bg: rgba(34, 197, 94, 0.4);
+  --gradient-start: #22c55e;
+  --gradient-end: #2dd4bf;
 
-  --glow-primary: rgba(236, 72, 153, 0.3);
-  --glow-primary-dim: rgba(236, 72, 153, 0.1);
-  --glow-secondary: rgba(52, 211, 153, 0.3);
-  --glow-secondary-dim: rgba(52, 211, 153, 0.1);
+  --glow-primary: rgba(34, 197, 94, 0.3);
+  --glow-primary-dim: rgba(34, 197, 94, 0.1);
+  --glow-secondary: rgba(45, 212, 191, 0.3);
+  --glow-secondary-dim: rgba(45, 212, 191, 0.1);
 
-  --input-border: rgba(236, 72, 153, 0.3);
-  --input-focus-border: #ec4899;
-  --input-focus-shadow: rgba(236, 72, 153, 0.2);
+  --input-border: rgba(34, 197, 94, 0.3);
+  --input-focus-border: #22c55e;
+  --input-focus-shadow: rgba(34, 197, 94, 0.2);
 
-  --chat-user-bg: rgba(236, 72, 153, 0.2);
-  --chat-user-border: rgba(236, 72, 153, 0.3);
-  --chat-ai-bg: rgba(52, 211, 153, 0.15);
-  --chat-ai-border: rgba(52, 211, 153, 0.25);
+  --chat-user-bg: rgba(34, 197, 94, 0.2);
+  --chat-user-border: rgba(34, 197, 94, 0.3);
+  --chat-ai-bg: rgba(45, 212, 191, 0.15);
+  --chat-ai-border: rgba(45, 212, 191, 0.25);
 }
 
 /* Summer Theme Placeholder (December - February) */

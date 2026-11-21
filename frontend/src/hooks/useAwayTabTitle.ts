@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const DEFAULT_AWAY_TITLE = '👋 Come back — Jomar has more to show you!';
+const DEFAULT_AWAY_TITLE = '👋 Come back! Jomar has more to show you.';
 
 /**
  * Swaps the document title while the tab is hidden and restores the

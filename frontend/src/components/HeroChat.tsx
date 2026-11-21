@@ -23,7 +23,7 @@ import { useConsent } from '@/hooks/useConsent';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
 import { SuggestedPrompts } from '@/components/chat/SuggestedPrompts';
-import { getNewZealandSeason } from '@/utils/season';
+import { getNewZealandSeason, SPRING_QUOTES } from '@/utils/season';
 import SeasonalMark from '@/components/SeasonalMark';
 
 const MotionBox = motion(Box);
@@ -38,6 +38,7 @@ const SUGGESTED_PROMPTS = [
 
 export default function HeroChat({ onScrollDown }: { onScrollDown: () => void }) {
   const [season] = useState(() => getNewZealandSeason());
+  const [quote] = useState(() => SPRING_QUOTES[Math.floor(Math.random() * SPRING_QUOTES.length)]);
   const [isBackupMode, setIsBackupMode] = useState(false);
 
   const auth = useAuth(() => setIsBackupMode(true));
@@ -70,8 +71,13 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                 <Text as="span" className="gradient-text">Hi, I'm Jomar.</Text>
               </Heading>
               <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.700" maxW="lg" mx="auto" mb={6} lineHeight="1.6">
-                AI-native Software Engineer crafting robust platforms. Ask my AI assistant anything about my resume!
+                AI-native Software Engineer building platforms. Ask my AI assistant anything about my resume.
               </Text>
+              {season === 'spring' && (
+                <Text fontSize="sm" fontStyle="italic" color="whiteAlpha.600" maxW="md" mx="auto" mb={6}>
+                  “{quote.text}” <Text as="span" fontStyle="normal">by {quote.author}</Text>
+                </Text>
+              )}
               {auth.isVerified && (
                 <SuggestedPrompts prompts={SUGGESTED_PROMPTS} onSelect={(p) => void chat.handleSend(p)} />
               )}

@@ -7,6 +7,15 @@ export const SEASONAL_MARK_ACCENTS: Record<Season, string> = {
   winter: '#9db4bd',
 };
 
+// Public-domain spring excerpts shown in the hero.
+export const SPRING_QUOTES = [
+  { text: 'Nothing is so beautiful as Spring.', author: 'Gerard Manley Hopkins' },
+  { text: 'If Winter comes, can Spring be far behind?', author: 'Percy Bysshe Shelley' },
+  { text: "The year's at the spring, and day's at the morn.", author: 'Robert Browning' },
+  { text: "In the Spring a young man's fancy lightly turns to thoughts of love.", author: 'Alfred, Lord Tennyson' },
+  { text: 'Whan that Aprill with his shoures soote the droghte of March hath perced to the roote.', author: 'Geoffrey Chaucer' },
+];
+
 /**
  * Detect the current season in New Zealand based on Pacific/Auckland timezone.
  * Returns 'winter' | 'spring' | 'summer' | 'autumn'.
