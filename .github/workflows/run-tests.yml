@@ -65,7 +65,7 @@ jobs:
 
   e2e-smoke:
     name: Playwright smoke (frontend only)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     defaults:
       run:
