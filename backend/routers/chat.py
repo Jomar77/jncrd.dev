@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 import os
+import logging
 import tiktoken
 
 from .. import models, schemas
@@ -10,6 +11,7 @@ from ..rag_engine import get_answer
 from ..limiter import limiter
 from ..auth_utils import verify_token
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 def estimate_cost_cents(question: str, answer: str) -> float:
@@ -46,7 +48,7 @@ def get_today_date_str():
 
 @router.post("/ask")
 @limiter.limit("5/minute")
-async def ask_question(
+def ask_question(
     req: schemas.ChatRequest, 
     request: Request, 
     email: str = Depends(verify_token),
@@ -82,10 +84,10 @@ async def ask_question(
     # 3. Get Answer from RAG (guardrails may refuse off-topic questions)
     try:
         result = get_answer(req.question)
-    except Exception as e:
-        import traceback
-        traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"AI Error: {str(e)}")
+    except Exception:
+        rid = request.state.request_id
+        logger.exception("Chat answer failed (request %s)", rid)
+        raise HTTPException(status_code=500, detail=f"Something went wrong answering that. Please try again later (ref {rid}).")
 
     # 4. Update limits. Refusals that never reached OpenAI are free; any path
     # that made an LLM call consumes a question and counts toward the daily

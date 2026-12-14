@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     webhook_secret: str = ""
     webhook_timestamp_tolerance_seconds: int = 300
     openai_api_key: Optional[str] = None
+    # "production" hides /docs and allows only the jncrd.dev origins. Set
+    # ENVIRONMENT=development locally to get Swagger and localhost CORS.
+    environment: str = "production"
     # Chat model. gpt-3.5-turbo was shut down by OpenAI on 23 Oct 2026.
     # Reasoning tokens count toward llm_max_tokens, so keep headroom above the
     # ~350-token answers. Empty LLM_REASONING_EFFORT sends no effort at all
