@@ -3,15 +3,7 @@ import time
 
 from backend.routers import chat
 from backend.rag_engine import ChatResult
-
-
-def _token(client, email):
-    from backend.tests.conftest import TestingSessionLocal
-    from backend.models import OTPRequest
-    client.post("/api/auth/request-otp", json={"email": email})
-    with TestingSessionLocal() as db:
-        code = db.query(OTPRequest).filter(OTPRequest.email == email).first().otp_code
-    return client.post("/api/auth/verify-otp", json={"email": email, "otp_code": code}).json()["access_token"]
+from backend.tests.test_guardrails import _auth_headers
 
 
 def test_slow_llm_call_does_not_block_other_requests(client, monkeypatch):
@@ -20,7 +12,7 @@ def test_slow_llm_call_does_not_block_other_requests(client, monkeypatch):
         return ChatResult("slow answer", refused=False, llm_called=True)
 
     monkeypatch.setattr(chat, "get_answer", slow_answer)
-    headers = {"Authorization": f"Bearer {_token(client, 'loop@example.com')}"}
+    headers = _auth_headers(client, 'loop@example.com')
 
     asker = threading.Thread(target=lambda: client.post("/api/chat/ask", json={"question": "Q?"}, headers=headers))
     asker.start()

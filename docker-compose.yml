@@ -28,6 +28,7 @@ services:
     environment:
       - DATABASE_URL=postgresql://jobmatchai:localdev@db:5432/jncrd_dev
       - VECTOR_DB_URL=postgresql://jobmatchai:localdev@db:5432/jncrd_dev
+      - ENVIRONMENT=development
     restart: unless-stopped
     depends_on:
       db:

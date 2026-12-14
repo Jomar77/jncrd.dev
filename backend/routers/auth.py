@@ -1,3 +1,4 @@
+import logging
 import secrets
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -10,6 +11,7 @@ from ..limiter import limiter
 from ..auth_utils import create_access_token, verify_token
 from ..config import settings
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 resend.api_key = settings.resend_api_key
@@ -47,10 +49,14 @@ def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Dep
                 "subject": "Your Login Code",
                 "html": f"<strong>Your one-time password is: {otp_code}</strong>"
             })
-        except Exception as e:
-            print(f"Failed to send email: {e}")
+        except Exception:
+            logger.exception("Failed to send OTP email")
     else:
-        print(f"DEV MODE: OTP for {req.email} is {otp_code}")
+        # Never log a live code in production; locally it stands in for the email.
+        if settings.environment == "production":
+            logger.error("RESEND_API_KEY is not set; OTP email not sent")
+        else:
+            logger.warning("DEV MODE: OTP for %s is %s", req.email, otp_code)
 
     return {"message": "OTP sent to email"}
 
