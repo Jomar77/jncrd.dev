@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     webhook_secret: str = ""
     webhook_timestamp_tolerance_seconds: int = 300
     openai_api_key: Optional[str] = None
+    # Chat model. gpt-3.5-turbo was shut down by OpenAI on 23 Oct 2026.
+    # Reasoning tokens count toward llm_max_tokens, so keep headroom above the
+    # ~350-token answers. Empty LLM_REASONING_EFFORT sends no effort at all
+    # (use that for a non-reasoning model).
+    llm_model: str = "gpt-6-luna"
+    llm_reasoning_effort: Optional[str] = "low"
+    llm_max_tokens: int = 1000
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

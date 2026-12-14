@@ -177,3 +177,12 @@ def test_normal_answer_includes_refused_false(client, mock_rag):
     assert data["refused"] is False
     assert data["answer"] == "This is a mocked answer for testing."
     assert data["questions_remaining"] == 2
+
+
+def test_llm_built_from_settings():
+    from backend.config import settings
+    kwargs = rag_engine.ChatOpenAI.call_args.kwargs
+    assert kwargs["model"] == settings.llm_model != "gpt-3.5-turbo"
+    assert kwargs["max_tokens"] == settings.llm_max_tokens
+    assert kwargs["reasoning_effort"] == settings.llm_reasoning_effort
+    assert "temperature" not in kwargs
