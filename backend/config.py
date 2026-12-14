@@ -26,6 +26,11 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-6-luna"
     llm_reasoning_effort: Optional[str] = "low"
     llm_max_tokens: int = 1000
+    # USD per 1M tokens for llm_model (gpt-6-luna on OpenAI's pricing page,
+    # 14 Dec 2026). Update with the model. The daily cap is in US cents.
+    llm_input_usd_per_mtok: float = 0.10
+    llm_output_usd_per_mtok: float = 0.50
+    max_daily_cents: float = 50.0
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

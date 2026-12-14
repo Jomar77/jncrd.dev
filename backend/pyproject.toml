@@ -25,7 +25,6 @@ dependencies = [
     "resend",
     "slowapi",
     "sqlalchemy",
-    "tiktoken",
     "uvicorn",
 ]
 
