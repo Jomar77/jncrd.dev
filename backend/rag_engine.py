@@ -104,6 +104,8 @@ class ChatResult(NamedTuple):
     answer: str
     refused: bool
     llm_called: bool
+    input_tokens: int = 0
+    output_tokens: int = 0
 
 
 def _looks_like_injection(question: str) -> bool:
@@ -120,7 +122,9 @@ def get_answer(question: str) -> ChatResult:
     formatted_prompt = prompt.format(context=context, input=question)
     response = llm.invoke(formatted_prompt)
     content = response.content.strip()
+    usage = response.usage_metadata if isinstance(getattr(response, "usage_metadata", None), dict) else {}
+    tokens = (usage.get("input_tokens", 0), usage.get("output_tokens", 0))
 
     if OFF_TOPIC_SENTINEL in content:
-        return ChatResult(REFUSAL_MESSAGE, refused=True, llm_called=True)
-    return ChatResult(content, refused=False, llm_called=True)
+        return ChatResult(REFUSAL_MESSAGE, True, True, *tokens)
+    return ChatResult(content, False, True, *tokens)
