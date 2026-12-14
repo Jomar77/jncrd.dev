@@ -2,6 +2,7 @@ import hmac
 import hashlib
 import time
 from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 from ..sync_embedder import ResumeSyncPayload, process_and_embed_resume
 from ..config import settings
@@ -68,7 +69,7 @@ async def sync_resume(
 
     # 5. Process and Embed
     try:
-        process_and_embed_resume(payload)
+        await run_in_threadpool(process_and_embed_resume, payload)
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Failed to process and embed resume: {str(e)}")
 
