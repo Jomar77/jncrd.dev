@@ -30,3 +30,18 @@ def test_ask_rate_limited_at_5_per_minute(client, monkeypatch):
         headers=headers,
     )
     assert resp.status_code == 429
+
+
+def test_limits_are_per_cloudflare_client(client):
+    """Each CF-Connecting-IP gets its own bucket (request-otp is 5/minute)."""
+    def send(ip):
+        return client.post("/api/auth/request-otp", json={"email": "cf@example.com"},
+                           headers={"CF-Connecting-IP": ip}).status_code
+
+    assert [send("198.51.100.1") for _ in range(6)] == [200] * 5 + [429]
+    assert send("198.51.100.2") == 200
+
+
+def test_health_checks_are_not_rate_limited(client):
+    for path in ("/", "/api", "/api/health"):
+        assert all(client.get(path).status_code == 200 for _ in range(25))
