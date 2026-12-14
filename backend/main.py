@@ -105,13 +105,11 @@ app.include_router(sync.router, prefix="/api")
 @app.get("/api")
 @app.get("/api/")
 @app.get("/api/health")
-@limiter.limit("20/minute")
 def health_check(request: Request):
     """Liveness check used by Railway's healthcheck and uptime monitoring."""
     return {"status": "ok", "message": "API is running."}
 
 @app.get("/")
-@limiter.limit("20/minute")
 def root(request: Request):
     """Root landing endpoint."""
     return {"message": "API is running."}
