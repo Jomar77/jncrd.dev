@@ -23,8 +23,13 @@ vectorstore = PGVector(
 )
 
 # Set up the LLM for generation. max_tokens bounds worst-case output cost even
-# if an off-topic request slips past the guardrails.
-llm = ChatOpenAI(model="gpt-3.5-turbo", temperature=0.2, max_tokens=350)
+# if an off-topic request slips past the guardrails. No temperature: reasoning
+# models reject anything but the default.
+llm = ChatOpenAI(
+    model=settings.llm_model,
+    max_tokens=settings.llm_max_tokens,
+    reasoning_effort=settings.llm_reasoning_effort or None,
+)
 
 # Shown to the visitor whenever a question is refused, whether by the
 # pre-filter or by the model emitting the sentinel.
