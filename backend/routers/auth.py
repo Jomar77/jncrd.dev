@@ -1,3 +1,4 @@
+import logging
 import secrets
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -10,13 +11,14 @@ from ..limiter import limiter
 from ..auth_utils import create_access_token, verify_token
 from ..config import settings
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 resend.api_key = settings.resend_api_key
 
 @router.post("/request-otp")
 @limiter.limit("5/minute")
-async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Depends(get_db)):
+def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Depends(get_db)):
     """Generate a 6-digit OTP for the given email and send it via Resend.
 
     Creates a Visitor record if one doesn't already exist. If no RESEND_API_KEY
@@ -47,17 +49,21 @@ async def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session
                 "subject": "Your Login Code",
                 "html": f"<strong>Your one-time password is: {otp_code}</strong>"
             })
-        except Exception as e:
-            print(f"Failed to send email: {e}")
+        except Exception:
+            logger.exception("Failed to send OTP email")
     else:
-        print(f"DEV MODE: OTP for {req.email} is {otp_code}")
+        # Never log a live code in production; locally it stands in for the email.
+        if settings.environment == "production":
+            logger.error("RESEND_API_KEY is not set; OTP email not sent")
+        else:
+            logger.warning("DEV MODE: OTP for %s is %s", req.email, otp_code)
 
     return {"message": "OTP sent to email"}
 
 
 @router.post("/verify-otp", response_model=schemas.Token)
 @limiter.limit("10/minute;5/day")
-async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(get_db)):
+def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(get_db)):
     """Verify a previously requested OTP and issue a JWT access token.
 
     The OTP expires 10 minutes after creation. After 5 failed attempts on the
@@ -120,7 +126,7 @@ async def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Dep
 
 @router.delete("/me")
 @limiter.limit("2/minute")
-async def delete_my_data(request: Request, db: Session = Depends(get_db), email: str = Depends(verify_token)):
+def delete_my_data(request: Request, db: Session = Depends(get_db), email: str = Depends(verify_token)):
     """Deletes all data associated with the authenticated user."""
     # Delete from OTPs
     db.query(models.OTPRequest).filter(models.OTPRequest.email == email).delete()

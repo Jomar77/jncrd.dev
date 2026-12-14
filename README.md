@@ -49,4 +49,4 @@ cd frontend && npm run lint        # ESLint (TypeScript + JS)
 - `CLAUDE.md` — conventions and workflow for AI-assisted development on this repo.
 - `docs/design.md` — frontend design system reference (tokens, components, animations).
 - `docs/privacy_policy.md`, `docs/dpa_reviews.md` — GDPR compliance documentation.
-- `DATABASE_SEPARATION_TODO.md` — history of the database isolation migration.
+- `docs/DATABASE_SEPARATION_TODO.md` — history of the database isolation migration.
