@@ -18,13 +18,16 @@ from . import models
 
 logger = logging.getLogger(__name__)
 
+def _delete_expired_otps():
+    with SessionLocal() as db:
+        cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
+        db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
+        db.commit()
+
 async def cleanup_expired_otps():
     while True:
         try:
-            with SessionLocal() as db:
-                cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
-                db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
-                db.commit()
+            await run_in_threadpool(_delete_expired_otps)
         except Exception as e:
             print(f"Error cleaning up OTPs: {e}")
         await asyncio.sleep(600)
