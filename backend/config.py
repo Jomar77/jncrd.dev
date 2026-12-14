@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     webhook_secret: str = ""
     webhook_timestamp_tolerance_seconds: int = 300
     openai_api_key: Optional[str] = None
+    # "production" hides /docs and allows only the jncrd.dev origins. Set
+    # ENVIRONMENT=development locally to get Swagger and localhost CORS.
+    environment: str = "production"
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

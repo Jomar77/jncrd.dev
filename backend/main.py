@@ -1,4 +1,5 @@
 import os
+import uuid
 import asyncio
 import logging
 from contextlib import asynccontextmanager
@@ -11,12 +12,15 @@ from alembic.config import Config
 from alembic import command
 from datetime import datetime, timedelta, timezone
 
+from .config import settings
 from .database import engine, Base, SessionLocal
 from .limiter import limiter
 from .routers import auth, chat, sync
 from . import models
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
+IS_PRODUCTION = settings.environment == "production"
 
 async def cleanup_expired_otps():
     while True:
@@ -26,7 +30,7 @@ async def cleanup_expired_otps():
                 db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
                 db.commit()
         except Exception as e:
-            print(f"Error cleaning up OTPs: {e}")
+            logger.exception("Error cleaning up OTPs")
         await asyncio.sleep(600)
 
 @asynccontextmanager
@@ -49,21 +53,27 @@ async def lifespan(app: FastAPI):
     yield
     cleanup_task.cancel()
 
-app = FastAPI(title="Jomar Resume AI Chat", lifespan=lifespan)
+app = FastAPI(
+    title="Jomar Resume AI Chat",
+    lifespan=lifespan,
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
+)
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # Setup CORS
-origins = [
-    "http://localhost:5173", # Vite default
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
-    "http://localhost:3000",
-    "http://127.0.0.1:3000",
-    "https://jncrd.dev",
-    "https://www.jncrd.dev",
-]
+origins = ["https://jncrd.dev", "https://www.jncrd.dev"]
+if not IS_PRODUCTION:
+    origins += [
+        "http://localhost:5173", # Vite default
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        "http://localhost:3000",
+        "http://127.0.0.1:3000",
+    ]
 
 app.add_middleware(
     CORSMiddleware,
@@ -72,6 +82,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    """Tag each request with an id that error responses and logs share."""
+    request.state.request_id = uuid.uuid4().hex[:12]
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = request.state.request_id
+    return response
 
 # Include Routers
 app.include_router(auth.router, prefix="/api")
@@ -92,5 +110,5 @@ def health_check(request: Request):
 @app.get("/")
 @limiter.limit("20/minute")
 def root(request: Request):
-    """Root landing endpoint; points callers to the Swagger UI."""
-    return {"message": "API is running. Go to /docs for Swagger UI."}
+    """Root landing endpoint."""
+    return {"message": "API is running."}

@@ -1,11 +1,13 @@
 import hmac
 import hashlib
 import time
+import logging
 from fastapi import APIRouter, Header, HTTPException, Request
 from pydantic import ValidationError
 from ..sync_embedder import ResumeSyncPayload, process_and_embed_resume
 from ..config import settings
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/sync", tags=["sync"])
 
 WEBHOOK_SECRET = settings.webhook_secret
@@ -69,7 +71,9 @@ async def sync_resume(
     # 5. Process and Embed
     try:
         process_and_embed_resume(payload)
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to process and embed resume: {str(e)}")
+    except Exception:
+        rid = request.state.request_id
+        logger.exception("Resume sync failed (request %s)", rid)
+        raise HTTPException(status_code=500, detail=f"Failed to process and embed resume (ref {rid}).")
 
     return {"status": "success", "message": "Resume data synced and embedded."}
