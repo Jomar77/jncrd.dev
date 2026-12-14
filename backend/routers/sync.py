@@ -3,6 +3,7 @@ import hashlib
 import time
 import logging
 from fastapi import APIRouter, Header, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import ValidationError
 from ..sync_embedder import ResumeSyncPayload, process_and_embed_resume
 from ..config import settings
@@ -70,7 +71,7 @@ async def sync_resume(
 
     # 5. Process and Embed
     try:
-        process_and_embed_resume(payload)
+        await run_in_threadpool(process_and_embed_resume, payload)
     except Exception:
         rid = request.state.request_id
         logger.exception("Resume sync failed (request %s)", rid)

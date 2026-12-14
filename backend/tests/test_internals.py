@@ -4,6 +4,7 @@ import json
 import time
 
 from backend.routers import chat, sync
+from backend.tests.test_guardrails import _auth_headers
 
 SECRET_TEXT = "db password=hunter2 at 10.0.0.5"
 
@@ -12,18 +13,9 @@ def _boom(*args, **kwargs):
     raise RuntimeError(SECRET_TEXT)
 
 
-def _token(client, email):
-    from backend.tests.conftest import TestingSessionLocal
-    from backend.models import OTPRequest
-    client.post("/api/auth/request-otp", json={"email": email})
-    with TestingSessionLocal() as db:
-        code = db.query(OTPRequest).filter(OTPRequest.email == email).first().otp_code
-    return client.post("/api/auth/verify-otp", json={"email": email, "otp_code": code}).json()["access_token"]
-
-
 def test_chat_error_hides_exception_text(client, monkeypatch):
     monkeypatch.setattr(chat, "get_answer", _boom)
-    headers = {"Authorization": f"Bearer {_token(client, 'internals@example.com')}"}
+    headers = _auth_headers(client, 'internals@example.com')
     r = client.post("/api/chat/ask", json={"question": "Q?"}, headers=headers)
     assert r.status_code == 500
     assert SECRET_TEXT not in r.text

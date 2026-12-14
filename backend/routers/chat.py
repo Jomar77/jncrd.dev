@@ -48,7 +48,7 @@ def get_today_date_str():
 
 @router.post("/ask")
 @limiter.limit("5/minute")
-async def ask_question(
+def ask_question(
     req: schemas.ChatRequest, 
     request: Request, 
     email: str = Depends(verify_token),
