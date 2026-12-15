@@ -59,10 +59,10 @@ export default function Contact() {
           >
             <VStack align="start" spacing={6}>
               <Heading as="h2" size="2xl" fontWeight="800" letterSpacing="-0.03em" className="gradient-text">
-                Let&apos;s Connect.
+                Get in touch.
               </Heading>
               <Text fontSize="lg" color="whiteAlpha.700" lineHeight="1.6">
-                Have an interesting opportunity, a project idea, or just want to say hello? Feel free to reach out. I&apos;m always open to discussing new work and creative collaborations.
+                I&apos;m open to software roles, contract work and project ideas. Email me or message me on LinkedIn.
               </Text>
             </VStack>
           </MotionBox>
@@ -76,7 +76,7 @@ export default function Contact() {
           >
             <VStack align="start" spacing={8}>
               <Text fontSize="xs" fontWeight="700" textTransform="uppercase" letterSpacing="0.2em" color="brand.400">
-                Reach Me At
+                Reach me at
               </Text>
 
               <VStack align="start" spacing={4} w="full">

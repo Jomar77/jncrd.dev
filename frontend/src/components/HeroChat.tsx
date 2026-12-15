@@ -71,11 +71,11 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                 <Text as="span" className="gradient-text">Hi, I'm Jomar.</Text>
               </Heading>
               <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.700" maxW="lg" mx="auto" mb={6} lineHeight="1.6">
-                AI-native Software Engineer building platforms. Ask my AI assistant anything about my resume.
+                Software engineer in Christchurch, New Zealand. Ask my AI assistant about my experience and projects.
               </Text>
               {season === 'spring' && (
                 <Text fontSize="sm" fontStyle="italic" color="whiteAlpha.600" maxW="md" mx="auto" mb={6}>
-                  “{quote.text}” <Text as="span" fontStyle="normal">by {quote.author}</Text>
+                  &quot;{quote.text}&quot; <Text as="span" fontStyle="normal">by {quote.author}</Text>
                 </Text>
               )}
               {auth.isVerified && (
@@ -118,7 +118,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
         <MotionBox initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.2 }}>
           {!hasConsented ? (
             <Box p={6} bg="surface.card" borderRadius="2xl" border="1px solid" borderColor="surface.border" textAlign="center">
-              <Text color="whiteAlpha.800">To chat with the AI assistant, please accept our privacy policy.</Text>
+              <Text color="whiteAlpha.800">Accept the privacy policy to chat with the AI assistant.</Text>
             </Box>
           ) : !auth.isVerified ? (
             <AuthGate
@@ -138,7 +138,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
               )}
               {isBackupMode && (
                 <Text fontSize="xs" color="accent.cyan" textAlign="right">
-                  <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup Bot Mode</Badge>{' '}(Unlimited questions)
+                  <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup bot</Badge>{' '}Unlimited questions
                 </Text>
               )}
               {/* eslint-disable react-hooks/refs -- useChat() returns inputRef alongside plain
@@ -181,7 +181,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
         {/* Scroll CTA */}
         <MotionBox initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }} textAlign="center" mt={8}>
           <VStack as="button" onClick={onScrollDown} spacing={1} color="whiteAlpha.400" _hover={{ color: 'brand.300' }} transition="all 0.3s" cursor="pointer">
-            <Text fontSize="xs" fontWeight="500" letterSpacing="wider" textTransform="uppercase">Scroll to explore</Text>
+            <Text fontSize="xs" fontWeight="500" letterSpacing="wider" textTransform="uppercase">Scroll down</Text>
             <MotionBox animate={{ y: [0, 6, 0] }} transition={{ duration: 2, repeat: Infinity }}><FiArrowDown size={18} /></MotionBox>
           </VStack>
         </MotionBox>
