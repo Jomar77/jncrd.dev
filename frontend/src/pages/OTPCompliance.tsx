@@ -22,15 +22,15 @@ export default function OTPCompliance() {
             borderColor={borderColor}
             _hover={{ bg: 'whiteAlpha.100' }}
           >
-            Back to Home
+            Back to home
           </Button>
           
           <VStack align="start" spacing={3} w="full">
             <Heading as="h1" size="2xl" className="gradient-text" letterSpacing="-0.02em">
-              OTP &amp; Anti-Harvesting Compliance
+              OTP and anti-harvesting compliance
             </Heading>
             <Text color="whiteAlpha.600" fontSize="lg">
-              Compliance statement regarding email verification, spam prevention, and data collection.
+              How this website verifies email, prevents spam and collects data.
             </Text>
           </VStack>
 
@@ -45,15 +45,15 @@ export default function OTPCompliance() {
             <VStack align="start" spacing={4}>
               <Heading as="h2" size="md" display="flex" alignItems="center" gap={2}>
                 <Box color="brand.400"><FiShield /></Box>
-                Anti-Email Harvesting Compliance
+                Anti-harvesting compliance
               </Heading>
               <Text fontSize="md" lineHeight="1.6" color="whiteAlpha.800">
-                This website strictly adheres to anti-email harvesting regulations, including the 
-                <strong> New Zealand Unsolicited Electronic Messages Act 2007</strong>, the 
-                <strong> US CAN-SPAM Act</strong>, and global privacy standards. 
-                We do not use, support, or tolerate email harvesting software, address scrapers, 
-                or any automated lists to collect email addresses. Every email address processed 
-                by our system is explicitly and voluntarily submitted by the visitor.
+                This website follows anti-harvesting law, including the
+                <strong> New Zealand Unsolicited Electronic Messages Act 2007</strong> and the
+                <strong> US CAN-SPAM Act</strong>.
+                We do not use email harvesting software, address scrapers
+                or automated lists to collect email addresses. Every email address in our system
+                was entered by a visitor on this site.
               </Text>
             </VStack>
           </Box>
@@ -69,24 +69,24 @@ export default function OTPCompliance() {
             <VStack align="start" spacing={4}>
               <Heading as="h2" size="md" display="flex" alignItems="center" gap={2}>
                 <Box color="brand.400"><FiCpu /></Box>
-                Why Do We Collect Email for OTP?
+                Why we ask for your email
               </Heading>
               <Text fontSize="md" lineHeight="1.6" color="whiteAlpha.800">
-                To interact with the AI Chatbot on this website, visitors are requested to perform a 
-                one-time OTP (One-Time Password) verification. This serves the following essential security and system purposes:
+                To use the AI chatbot on this website, you verify a one-time password (OTP) that we email to you.
+                Verification does three things:
               </Text>
               <List spacing={3} mt={2} color="whiteAlpha.800">
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Spam &amp; Bot Prevention:</strong> Verification ensures that chatbot requests are made by real human visitors, protecting backend APIs from DDoS attacks and scraping.</Text>
+                  <Text><strong>Spam and bot prevention.</strong> Only verified visitors can send chatbot requests, which protects the backend API from DDoS attacks and scraping.</Text>
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Cost Protection &amp; Rate Limiting:</strong> Managing generative AI API costs requires linking requests to verified visitor profiles so rate-limits can be enforced fairly.</Text>
+                  <Text><strong>Cost control and rate limiting.</strong> Each request links to a verified email, so we can apply rate limits per visitor and keep AI API costs down.</Text>
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Meaningful Connections:</strong> Storing the email allows Jomar to reach back out to you if you leave interesting questions or want to discuss potential opportunities.</Text>
+                  <Text><strong>Follow-up.</strong> Jomar can email you about a question you asked or an opportunity you want to discuss.</Text>
                 </ListItem>
               </List>
             </VStack>
@@ -103,24 +103,24 @@ export default function OTPCompliance() {
             <VStack align="start" spacing={4}>
               <Heading as="h2" size="md" display="flex" alignItems="center" gap={2}>
                 <Box color="brand.400"><FiMail /></Box>
-                NZ Unsolicited Electronic Messages Act 2007 Compliance
+                NZ Unsolicited Electronic Messages Act 2007
               </Heading>
               <Text fontSize="md" lineHeight="1.6" color="whiteAlpha.800">
-                Under Section 9 of the Unsolicited Electronic Messages Act 2007, sending commercial electronic messages 
-                requires direct consent. We guarantee that:
+                Section 9 of the Unsolicited Electronic Messages Act 2007 requires consent before anyone sends
+                a commercial electronic message. We commit to the following:
               </Text>
               <List spacing={3} mt={2} color="whiteAlpha.800">
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>No Commercial Spam:</strong> We will never send marketing, commercial, or promotional content to your email. The only automated messages you receive are requested OTP verification codes.</Text>
+                  <Text><strong>No commercial email.</strong> We never send marketing or promotional email. The only automated email you get is the OTP code you request.</Text>
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Clear Identity:</strong> All email communications explicitly identify the sender as Jomar from <Link href="https://jncrd.dev" color="brand.400">jncrd.dev</Link>.</Text>
+                  <Text><strong>Clear sender.</strong> Every email we send names the sender as Jomar from <Link href="https://jncrd.dev" color="brand.400">jncrd.dev</Link>.</Text>
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Opt-Out &amp; Erasure:</strong> You retain complete ownership of your email address. If you wish to have your email and chat transcripts deleted from our database, send an email to <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We will delete your data within 48 hours.</Text>
+                  <Text><strong>Opt-out and deletion.</strong> You keep full ownership of your email address. To have your email address and chat transcripts deleted from our database, email <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We will delete your data within 48 hours.</Text>
                 </ListItem>
               </List>
             </VStack>
@@ -137,12 +137,12 @@ export default function OTPCompliance() {
             <VStack align="start" spacing={4}>
               <Heading as="h2" size="md" display="flex" alignItems="center" gap={2}>
                 <Box color="brand.400"><FiAlertCircle /></Box>
-                Data Protection &amp; Security
+                Data protection and security
               </Heading>
               <Text fontSize="md" lineHeight="1.6" color="whiteAlpha.800">
-                We store email addresses securely in an encrypted/restricted database. We do not sell, rent, 
-                or share your email addresses with third parties, including advertising networks. If you do not verify 
-                your email or initiate chat sessions, no logs are generated or saved.
+                We store email addresses in a database with restricted access. We do not sell, rent
+                or share them with third parties, including advertising networks. If you do not verify
+                your email or start a chat, we save no logs.
               </Text>
             </VStack>
           </Box>

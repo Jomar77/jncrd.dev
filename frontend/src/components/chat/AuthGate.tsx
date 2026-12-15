@@ -34,7 +34,7 @@ export function AuthGate({
       p={6}
       spacing={4}
     >
-      <Text fontWeight="bold">Verify to Chat (Max 3 Questions)</Text>
+      <Text fontWeight="bold">Verify your email to ask up to 3 questions</Text>
       <Text fontSize="sm" color="gray.400" textAlign="center">
         I ask for your email so I can reach out if you have interesting questions.
       </Text>
@@ -84,7 +84,7 @@ export function AuthGate({
       <Text fontSize="xs" color="gray.500">
         By verifying, you agree to our{' '}
         <Text as="a" href="/otp-compliance" color="brand.400" textDecoration="underline">
-          Compliance Policy
+          compliance policy
         </Text>
       </Text>
     </VStack>

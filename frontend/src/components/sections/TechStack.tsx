@@ -112,7 +112,7 @@ export default function TechStack() {
         >
           <Heading as="h2" fontSize={{ base: '3xl', md: '5xl' }} fontWeight="800" lineHeight="1.1">
             Tools I{' '}
-            <Text as="span" color="accent.green">wield</Text>
+            <Text as="span" color="accent.green">use</Text>
           </Heading>
         </MotionBox>
       </Container>

@@ -10,32 +10,32 @@ export default function Compliance() {
       <Navbar />
       <Container maxW="container.md" pt={32} pb={16}>
         <VStack align="start" spacing={6}>
-          <Button as="a" href="/" variant="outline" size="sm" mb={4}>&larr; Back to Home</Button>
-          <Heading as="h1" size="2xl" className="gradient-text">Privacy &amp; Compliance</Heading>
+          <Button as="a" href="/" variant="outline" size="sm" mb={4}>&larr; Back to home</Button>
+          <Heading as="h1" size="2xl" className="gradient-text">Privacy and compliance</Heading>
           
-          <Text fontSize="lg" fontWeight="bold">Data Collection &amp; Privacy</Text>
+          <Text fontSize="lg" fontWeight="bold">Data collection and privacy</Text>
           <Text>
-            To use the AI Chatbot feature on this website, you are required to provide an email address. 
-            This email address is collected solely for the purpose of identity verification (via OTP) and to allow Jomar to reach out to you directly if you ask interesting questions or want to connect.
+            The AI chatbot on this website asks for your email address.
+            We use it to verify you with a one-time password (OTP). Jomar may also use it to contact you about a question you asked or if you want to connect.
           </Text>
 
-          <Text fontSize="lg" fontWeight="bold">Email Verification (OTP)</Text>
+          <Text fontSize="lg" fontWeight="bold">Email verification</Text>
           <Text>
-            We use a One-Time Password (OTP) system sent to your email to verify your identity and prevent spam or abuse of the AI service. 
-            Your email is securely stored in our database and will not be sold or shared with third-party advertisers.
-            For details on our compliance with anti-spam legislation and protection against email harvesting, please read our dedicated <Link href="/otp-compliance" color="brand.400" textDecoration="underline">OTP &amp; Anti-Harvesting Compliance Policy</Link>.
+            We email you a one-time password to verify your identity and to stop spam and abuse of the AI service.
+            We store your email in our database. We do not sell it or share it with advertisers.
+            The <Link href="/otp-compliance" color="brand.400" textDecoration="underline">OTP and anti-harvesting compliance policy</Link> covers anti-spam law and email harvesting.
           </Text>
 
-          <Text fontSize="lg" fontWeight="bold">Chat Logging &amp; Evaluations</Text>
+          <Text fontSize="lg" fontWeight="bold">Chat logging and evaluations</Text>
           <Text>
-            Please note that all questions asked to the AI Chatbot and the AI&apos;s responses are logged in our database. 
-            This is done for Quality Assurance, AI Evaluations, and to allow Jomar to review the conversations. 
-            Do not share sensitive or personally identifiable information (PII) beyond your email address in the chat.
+            Our database logs every question you ask the AI chatbot and every answer it gives.
+            We use these logs for quality checks and AI evaluations, and Jomar may review them.
+            Do not share sensitive or personal information in the chat beyond your email address.
           </Text>
 
-          <Text fontSize="lg" fontWeight="bold">Rate Limiting &amp; Abuse Prevention</Text>
+          <Text fontSize="lg" fontWeight="bold">Rate limiting and abuse prevention</Text>
           <Text>
-            To ensure fair usage and manage API costs, we implement strict rate limiting (IP-based) and a maximum question limit (3 questions per verified user).
+            To share access fairly and keep API costs down, we limit requests per IP address and allow 3 questions per verified user.
           </Text>
 
           <Text fontSize="sm" color="gray.500" mt={8}>

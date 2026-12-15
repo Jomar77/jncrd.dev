@@ -611,9 +611,8 @@ Both routes share the `<Navbar />` component.
 
 ### Favicon
 
-- **Format:** SVG (`/favicon.svg`)
-- **Design:** Lightning bolt with layered gaussian blur effects
-- **Color space:** display-p3 (wide gamut)
+- **Format:** SVG (`/favicon.svg`), with `/favicon.ico` (16, 32 and 48 px) and `/apple-touch-icon.png` (180 px)
+- **Design:** white "j" and a violet dot (#8b5cf6) on a #0d0d0d rounded square, matching the navbar wordmark
 
 ### Icons Sprite
 
@@ -627,7 +626,6 @@ Both routes share the `<Navbar />` component.
 - `<link rel="canonical">` — no canonical URL
 - `robots` meta tag — not set
 - JSON-LD structured data — not present
-- PNG favicon fallback — not provided
 
 ---
 
@@ -786,7 +784,6 @@ services:
 | Gap | Impact | Recommendation |
 |-----|--------|----------------|
 | Unused imports in 4 components | Dead code, larger bundle | Remove: `Image` (About), `useDisclosure` (Experience), `LinkBox`/`LinkOverlay`/`FiExternalLink`/`FiGithub` (Projects), `Divider`/`SimpleGrid` (Contact) |
-| No PNG favicon fallback | Older browsers show no favicon | Generate PNG fallback from SVG |
 | No JSON-LD structured data | Missing rich search results | Add `Person` + `WebSite` schema |
 | `MotionBox = motion(Box)` repeated in every file | Code duplication | Extract to shared `src/lib/motion.ts` |
 | No custom hooks | Repeated scroll-trigger logic | Extract `useScrollReveal()` hook |

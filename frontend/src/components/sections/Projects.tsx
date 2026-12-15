@@ -17,39 +17,39 @@ const projects = [
   {
     title: 'Retail Restock Agent',
     description:
-      'Architected an event-driven architecture (EDA) to process real-time inventory updates by integrating SMS webhooks with a centralized, stateless cloud backend.',
-    tags: ['Event-Driven Architecture', 'SMS Webhooks', 'Cloud Backend', 'C# / .NET'],
+      'Built an event-driven system for real-time inventory updates. SMS webhooks send each update to one stateless cloud backend.',
+    tags: ['Event-driven architecture', 'SMS webhooks', 'Cloud backend', 'C# / .NET'],
     accent: 'brand.400',
     gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(34,211,238,0.1))',
   },
   {
-    title: 'Python Automation',
+    title: 'Python automation',
     description:
-      "Developed Python scripts to automate social media engagement tasks (TikTok streak automation) to maintain 100% streak on user's end, decreasing manual tasks by 60%.",
-    tags: ['Python', 'Automation', 'Streak Sync'],
+      'Wrote Python scripts that keep TikTok streaks going. Streaks held at 100%, and manual work fell 60%.',
+    tags: ['Python', 'Automation', 'Streak sync'],
     accent: 'accent.cyan',
     gradient: 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(52,211,153,0.1))',
   },
   {
-    title: 'Client Portfolio & User Manual',
+    title: 'Client portfolio and user manual',
     description:
-      'Designed and developed a client portfolio including a customized User Manual (Poet Travelling) that yielded an 80% use rate and reduced inquiries by 20%.',
-    tags: ['Technical Documentation', 'User Manual', 'Web Design'],
+      'Built a portfolio site and a user manual for Poet Travelling. The manual reached an 80% use rate, and inquiries fell 20%.',
+    tags: ['Technical documentation', 'User manual', 'Web design'],
     accent: 'accent.green',
     gradient: 'linear-gradient(135deg, rgba(52,211,153,0.2), rgba(251,146,60,0.1))',
   },
   {
-    title: 'Enterprise Network Security & Design',
+    title: 'Enterprise network security and design',
     description:
-      'Simulated a secure corporate environment in Cisco Packet Tracer, implementing VLANs, IPSec tunnels, and IP filtering to secure traffic and optimize routing.',
+      'Simulated a corporate network in Cisco Packet Tracer with VLANs, IPSec tunnels and IP filtering to secure traffic and tune routing.',
     tags: ['Cisco Packet Tracer', 'VLANs', 'IPSec', 'Security'],
     accent: 'accent.orange',
     gradient: 'linear-gradient(135deg, rgba(251,146,60,0.2), rgba(244,114,182,0.1))',
   },
   {
-    title: 'Handwritten Number Recognition',
+    title: 'Handwritten number recognition',
     description:
-      'Developed and deployed a deep learning model using TensorFlow and Keras to classify handwritten digits from the MNIST dataset using CNNs.',
+      'Trained and deployed a convolutional neural network in TensorFlow and Keras that classifies handwritten digits from the MNIST dataset.',
     tags: ['TensorFlow', 'Keras', 'CNNs', 'Python'],
     accent: 'accent.pink',
     gradient: 'linear-gradient(135deg, rgba(244,114,182,0.2), rgba(124,58,237,0.1))',
@@ -57,15 +57,15 @@ const projects = [
   {
     title: 'Tunisia House Price Predictor',
     description:
-      'Created and deployed a regression-based machine learning model leveraging a dataset of 1,000+ listings to predict property prices in Tunisia.',
-    tags: ['Machine Learning', 'Regression', 'Python'],
+      'Trained and deployed a regression model on 1,000+ listings that predicts property prices in Tunisia.',
+    tags: ['Machine learning', 'Regression', 'Python'],
     accent: 'brand.300',
     gradient: 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(34,211,238,0.1))',
   },
   {
-    title: 'Text Summarization Tool',
+    title: 'Text summarization tool',
     description:
-      'Engineered a Python-based NLP text summarization tool utilizing BERT and TF-IDF architectures to generate concise summaries from large documents.',
+      'Built a Python tool that summarizes long documents with BERT and TF-IDF.',
     tags: ['Python', 'BERT', 'TF-IDF', 'NLP'],
     accent: 'brand.400',
     gradient: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(52,211,153,0.1))',

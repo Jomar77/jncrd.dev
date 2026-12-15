@@ -16,10 +16,10 @@ const MotionBox = motion(Box);
 const MotionHeading = motion(Heading);
 
 const values = [
-  { icon: FiCpu, label: 'Event-Driven Systems', color: 'brand.400' },
-  { icon: FiCode, label: 'Full-Stack .NET & React', color: 'accent.cyan' },
-  { icon: FiCloud, label: 'Cloud & CI/CD Pipelines', color: 'accent.green' },
-  { icon: FiDatabase, label: 'Data & Analytics', color: 'accent.pink' },
+  { icon: FiCpu, label: 'Event-driven systems', color: 'brand.400' },
+  { icon: FiCode, label: 'Full-stack .NET and React', color: 'accent.cyan' },
+  { icon: FiCloud, label: 'Cloud and CI/CD pipelines', color: 'accent.green' },
+  { icon: FiDatabase, label: 'Data and analytics', color: 'accent.pink' },
 ];
 
 const highlights = [
@@ -27,8 +27,8 @@ const highlights = [
   'PostgreSQL / SQL',
   'Azure / DevOps',
   'React / TypeScript',
-  'Python Automation',
-  'Technical Leadership',
+  'Python automation',
+  'Technical leadership',
 ];
 
 export default function About() {
@@ -76,9 +76,9 @@ export default function About() {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.1 }}
         >
-          <Text as="span" color="whiteAlpha.900">Software Engineer.</Text>
+          <Text as="span" color="whiteAlpha.900">Software engineer.</Text>
           <br />
-          <Text as="span" className="gradient-text">Systems Builder.</Text>
+          <Text as="span" className="gradient-text">Systems builder.</Text>
         </MotionHeading>
 
         <Flex direction={{ base: 'column', lg: 'row' }} gap={{ base: 10, lg: 16 }} align="flex-start">
@@ -89,10 +89,10 @@ export default function About() {
             transition={{ duration: 0.6, delay: 0.2 }}
           >
             <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.800" lineHeight="1.8" mb={6}>
-              I am a motivated software engineer with experience in application development and technical support. I have led a full-stack development team and delivered projects with a focus on quality and collaboration.
+              I&apos;m a software engineer with a background in application development and technical support. I have led a full-stack development team.
             </Text>
             <Text fontSize={{ base: 'md', md: 'lg' }} color="whiteAlpha.800" lineHeight="1.8" mb={6}>
-              I have hands-on experience in building event-driven systems, optimizing database queries, and setting up automated CI/CD pipelines. I bridge software design with operational efficiency to make projects faster.
+              I build event-driven systems, tune slow database queries and set up CI/CD pipelines.
             </Text>
 
             {/* Highlight tags */}
