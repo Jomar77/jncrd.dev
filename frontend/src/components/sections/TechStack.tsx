@@ -100,7 +100,7 @@ export default function TechStack() {
           <HStack spacing={3}>
             <Box w="40px" h="2px" bg="accent.green" />
             <Text fontSize="sm" fontWeight="600" letterSpacing="widest" textTransform="uppercase" color="accent.green">
-              Tech Stack
+              Tech stack
             </Text>
           </HStack>
         </MotionBox>
@@ -112,7 +112,7 @@ export default function TechStack() {
         >
           <Heading as="h2" fontSize={{ base: '3xl', md: '5xl' }} fontWeight="800" lineHeight="1.1">
             Tools I{' '}
-            <Text as="span" color="accent.green">wield</Text>
+            <Text as="span" color="accent.green">use</Text>
           </Heading>
         </MotionBox>
       </Container>

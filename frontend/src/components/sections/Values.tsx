@@ -16,28 +16,28 @@ const easeSweep = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const values = [
   {
     num: '01',
-    title: 'Systems-First Architecture',
-    caption: 'Design the whole before the parts: boundaries, contracts, failure modes.',
+    title: 'Systems-first architecture',
+    caption: 'Plan the boundaries, contracts and failure modes before the parts.',
   },
   {
     num: '02',
-    title: 'Data & Analytics Focus',
-    caption: 'Decisions backed by numbers.',
+    title: 'Data and analytics',
+    caption: 'Check the numbers before deciding.',
   },
   {
     num: '03',
-    title: 'Operational Efficiency',
-    caption: 'Automate the boring; keep the pipeline lean.',
+    title: 'Operational efficiency',
+    caption: 'Automate repeat work and keep build pipelines short.',
   },
   {
     num: '04',
-    title: 'Continuous Learning',
-    caption: 'Every project should teach something new.',
+    title: 'Continuous learning',
+    caption: 'Learn one new thing in every project.',
   },
   {
     num: '05',
-    title: 'Agile Collaboration',
-    caption: 'Short loops, honest feedback, shared ownership.',
+    title: 'Agile collaboration',
+    caption: 'Ship in short cycles and give honest feedback.',
   },
 ];
 

@@ -22,8 +22,8 @@ const experiences = [
     company: 'Psalm and Platter',
     role: 'Technical Team Lead',
     points: [
-      'Engineered an Operations Management System with C#, .NET, and PostgreSQL that boosted online engagement by 200%, based on platform analytics.',
-      'Designed custom dashboards with HTML, CSS, and JavaScript that cut manual customer tasks by 30% through better user tracking.',
+      'Built an operations management system in C#, .NET and PostgreSQL. Platform analytics showed online engagement up 200%.',
+      'Built dashboards in HTML, CSS and JavaScript that track user activity and cut manual customer tasks by 30%.',
     ],
   },
   {
@@ -31,7 +31,7 @@ const experiences = [
     company: 'Jinnette Oliver',
     role: 'Web Developer',
     points: [
-      'Designed and built a client portfolio site and a customized user manual that achieved an 80% use rate and cut client inquiries by 20%.',
+      'Built a portfolio site and a user manual for a client. The manual reached an 80% use rate, and client inquiries fell 20%.',
     ],
   },
   {
@@ -39,8 +39,8 @@ const experiences = [
     company: 'Meronz',
     role: 'Founder',
     points: [
-      'Built a demo event-driven inventory restocking system, architecting SMS webhook integrations with a centralized, stateless cloud backend using C# and .NET.',
-      'Pitched and demoed the product directly to local retailers to validate demand and find early adopters.',
+      'Built a demo inventory restocking system in C# and .NET. SMS webhooks send stock updates to one stateless cloud backend.',
+      'Pitched and demoed the product to local retailers to test demand and find early users.',
     ],
   },
 ];
@@ -175,7 +175,7 @@ export default function Experience() {
               }}
               transition="all 0.2s"
             >
-              Download Full Resume (PDF)
+              Download full resume (PDF)
             </Button>
           </MotionBox>
         </VStack>
