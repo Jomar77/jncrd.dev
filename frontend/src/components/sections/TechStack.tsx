@@ -100,7 +100,7 @@ export default function TechStack() {
           <HStack spacing={3}>
             <Box w="40px" h="2px" bg="accent.green" />
             <Text fontSize="sm" fontWeight="600" letterSpacing="widest" textTransform="uppercase" color="accent.green">
-              Tech Stack
+              Tech stack
             </Text>
           </HStack>
         </MotionBox>

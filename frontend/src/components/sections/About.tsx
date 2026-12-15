@@ -60,7 +60,7 @@ export default function About() {
           <HStack spacing={3}>
             <Box w="40px" h="2px" bg="brand.400" />
             <Text fontSize="sm" fontWeight="600" letterSpacing="widest" textTransform="uppercase" color="brand.300">
-              About Me
+              About me
             </Text>
           </HStack>
         </MotionBox>
