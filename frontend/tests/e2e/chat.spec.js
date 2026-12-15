@@ -11,7 +11,7 @@ test('can type in the chat input', async ({ page }) => {
   await page.goto('/');
 
   // The GDPR consent banner gates the chat input until accepted.
-  await page.getByRole('button', { name: /Accept & Continue/i }).click();
+  await page.getByRole('button', { name: /Accept and continue/i }).click();
 
   const chatInput = page.locator('input');
   await expect(chatInput).toBeVisible();

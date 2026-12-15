@@ -138,7 +138,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
               )}
               {isBackupMode && (
                 <Text fontSize="xs" color="accent.cyan" textAlign="right">
-                  <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup bot</Badge>{' '}Unlimited questions
+                  <Badge colorScheme="cyan" variant="subtle" fontSize="2xs" px={2} py={0.5} borderRadius="md">Backup bot</Badge>{' '}No question limit
                 </Text>
               )}
               {/* eslint-disable react-hooks/refs -- useChat() returns inputRef alongside plain
@@ -161,7 +161,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
                 />
                 <Tooltip label="Send message" placement="top">
                   <IconButton
-                    aria-label="Send Message"
+                    aria-label="Send message"
                     icon={<FiSend />}
                     onClick={() => void chat.handleSend()}
                     isDisabled={!chat.input.trim() || (!isBackupMode && auth.questionsRemaining <= 0)}

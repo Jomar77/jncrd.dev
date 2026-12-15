@@ -21,7 +21,7 @@ export default function Compliance() {
 
           <Text fontSize="lg" fontWeight="bold">Email verification</Text>
           <Text>
-            We email you a one-time password to confirm you are a person and to stop spam and abuse of the AI service.
+            We email you a one-time password to verify your identity and to stop spam and abuse of the AI service.
             We store your email in our database. We do not sell it or share it with advertisers.
             The <Link href="/otp-compliance" color="brand.400" textDecoration="underline">OTP and anti-harvesting compliance policy</Link> covers anti-spam law and email harvesting.
           </Text>
@@ -29,7 +29,7 @@ export default function Compliance() {
           <Text fontSize="lg" fontWeight="bold">Chat logging and evaluations</Text>
           <Text>
             Our database logs every question you ask the AI chatbot and every answer it gives.
-            Jomar reads these logs and uses them for quality checks and AI evaluations.
+            We use these logs for quality checks and AI evaluations, and Jomar may review them.
             Do not share sensitive or personal information in the chat beyond your email address.
           </Text>
 

@@ -40,7 +40,7 @@ const experiences = [
     role: 'Founder',
     points: [
       'Built a demo inventory restocking system in C# and .NET. SMS webhooks send stock updates to one stateless cloud backend.',
-      'Demoed the product to local retailers to test demand and find early users.',
+      'Pitched and demoed the product to local retailers to test demand and find early users.',
     ],
   },
 ];
@@ -175,7 +175,7 @@ export default function Experience() {
               }}
               transition="all 0.2s"
             >
-              Download Full Resume (PDF)
+              Download full resume (PDF)
             </Button>
           </MotionBox>
         </VStack>

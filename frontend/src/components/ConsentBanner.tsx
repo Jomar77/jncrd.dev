@@ -12,14 +12,14 @@ export function ConsentBanner() {
       <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align="center" maxW="container.xl" mx="auto" gap={4}>
         <Text fontSize="sm" color="whiteAlpha.900" textAlign={{ base: 'center', md: 'left' }}>
           We use cookies and store your email and chat messages to run the AI assistant.
-          Accept to agree to our <Link href="/compliance" color="brand.300" textDecoration="underline">privacy policy</Link>.
+          Select Accept and continue to agree to our <Link href="/compliance" color="brand.300" textDecoration="underline">privacy policy</Link>.
         </Text>
         <Flex gap={3}>
           <Button size="sm" variant="outline" colorScheme="gray" onClick={declineConsent}>
             Decline
           </Button>
           <Button size="sm" colorScheme="brand" onClick={acceptConsent}>
-            Accept & Continue
+            Accept and continue
           </Button>
         </Flex>
       </Flex>

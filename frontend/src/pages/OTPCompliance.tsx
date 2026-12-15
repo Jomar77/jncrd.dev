@@ -53,7 +53,7 @@ export default function OTPCompliance() {
                 <strong> US CAN-SPAM Act</strong>.
                 We do not use email harvesting software, address scrapers
                 or automated lists to collect email addresses. Every email address in our system
-                was typed in by the visitor it belongs to.
+                was entered by a visitor on this site.
               </Text>
             </VStack>
           </Box>
@@ -120,7 +120,7 @@ export default function OTPCompliance() {
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Opt-out and deletion.</strong> To have your email address and chat transcripts deleted from our database, email <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We will delete your data within 48 hours.</Text>
+                  <Text><strong>Opt-out and deletion.</strong> You keep full ownership of your email address. To have your email address and chat transcripts deleted from our database, email <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We will delete your data within 48 hours.</Text>
                 </ListItem>
               </List>
             </VStack>
