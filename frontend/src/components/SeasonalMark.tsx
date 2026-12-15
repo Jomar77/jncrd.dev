@@ -26,7 +26,13 @@ export default function SeasonalMark({ season, size = 96, accent }: SeasonalMark
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 50);
     camera.position.z = 5.5;
 
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    // Without WebGL the renderer throws; leave the mark empty instead of taking the page down.
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+    } catch {
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(size, size);
     mount.appendChild(renderer.domElement);
