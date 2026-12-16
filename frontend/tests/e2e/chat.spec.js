@@ -96,3 +96,30 @@ test('the chat request no longer sends the email', async ({ page }) => {
   await expect(page.getByText('2 questions remaining')).toBeVisible();
   expect(askBody).toEqual({ question: 'Who is Jomar?' });
 });
+
+async function askOnce(page, askReply) {
+  await startVerifiedWithHealthCheck(page);
+  await page.route('**/api/health', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '{"status":"ok"}' }));
+  await page.route('**/api/chat/ask', (route) => route.fulfill(askReply));
+  await page.goto('/');
+  await page.getByPlaceholder("Ask me anything about Jomar's resume...").fill('Who is Jomar?');
+  await page.getByRole('button', { name: 'Send message' }).click();
+}
+
+test('a non-JSON 503 from the chat request says busy instead of switching to the backup bot', async ({ page }) => {
+  await askOnce(page, { status: 503, contentType: 'text/html', body: '<html><body>Service Unavailable</body></html>' });
+
+  await expect(page.getByText(/busy, try again shortly/i).first()).toBeVisible();
+  await expect(page.getByText('Backup bot')).toHaveCount(0);
+});
+
+test('a 503 with a detail from the API shows that detail', async ({ page }) => {
+  await askOnce(page, {
+    status: 503,
+    contentType: 'application/json',
+    body: '{"detail":"The AI is taking a rest today (daily budget reached). Try again tomorrow!"}',
+  });
+
+  await expect(page.getByText(/taking a rest today/)).toBeVisible();
+  await expect(page.getByText('Backup bot')).toHaveCount(0);
+});
