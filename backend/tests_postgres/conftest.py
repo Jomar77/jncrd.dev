@@ -26,6 +26,9 @@ def pytest_configure(config):
 
 def pytest_collection_modifyitems(config, items):
     if not TEST_DATABASE_URL:
+        if os.environ.get("REQUIRE_POSTGRES"):
+            # CI's Postgres job sets this so a missing URL fails instead of skipping green.
+            raise pytest.UsageError("REQUIRE_POSTGRES is set but TEST_DATABASE_URL is not")
         reason = "TEST_DATABASE_URL is not set"
     elif isinstance(sys.modules.get("langchain_postgres"), MagicMock):
         reason = "langchain_postgres is mocked by tests/conftest.py; run `pytest tests_postgres` on its own"
@@ -47,6 +50,13 @@ def vector_url(empty_db):
 def empty_db():
     """A database with an empty public schema."""
     from sqlalchemy import create_engine, text
+    from sqlalchemy.engine import make_url
+
+    # This wipes the database, so refuse anything that isn't named as a test database
+    # (e.g. the compose dev DB, jncrd_dev).
+    db_name = make_url(TEST_DATABASE_URL).database or ""
+    if "test" not in db_name:
+        pytest.fail(f"TEST_DATABASE_URL must point at a throwaway database with 'test' in its name, not {db_name!r}")
 
     engine = create_engine(TEST_DATABASE_URL)
     with engine.begin() as conn:
