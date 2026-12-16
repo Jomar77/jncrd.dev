@@ -18,7 +18,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiSend, FiArrowDown, FiTerminal } from 'react-icons/fi';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useChat } from '@/hooks/useChat';
+import { BUSY_MESSAGE, useChat } from '@/hooks/useChat';
 import { useConsent } from '@/hooks/useConsent';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
@@ -45,13 +45,13 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const { hasConsented } = useConsent();
 
   const chat = useChat({
-    email: auth.email,
     token: auth.token,
     isVerified: auth.isVerified,
     questionsRemaining: auth.questionsRemaining,
     setQuestionsRemaining: auth.setQuestionsRemaining,
     onBackupMode: () => setIsBackupMode(true),
   });
+  const { isBackendBusy } = chat;
 
   return (
     <Box as="section" id="hero" minH="100vh" display="flex" flexDirection="column" alignItems="center" justifyContent="center" position="relative" overflow="hidden" px={4}>
@@ -135,6 +135,11 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
             <VStack spacing={2} align="stretch">
               {!isBackupMode && (
                 <Text fontSize="xs" color="brand.300" textAlign="right">{auth.questionsRemaining} questions remaining</Text>
+              )}
+              {!isBackupMode && isBackendBusy && (
+                <Text fontSize="xs" color="whiteAlpha.700" textAlign="right" role="status">
+                  {BUSY_MESSAGE}
+                </Text>
               )}
               {isBackupMode && (
                 <Text fontSize="xs" color="accent.cyan" textAlign="right">
