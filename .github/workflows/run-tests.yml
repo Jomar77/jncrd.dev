@@ -63,6 +63,45 @@ jobs:
           # Test-only value, not a real secret.
           JWT_SECRET_KEY: ci-test-only-jwt-secret-key-not-a-real-secret-32b
 
+  postgres-tests:
+    name: Backend tests (Postgres)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # Production runs pg18 with pgvector.
+        image: pgvector/pgvector:pg18
+        env:
+          POSTGRES_DB: jncrd_test
+          POSTGRES_USER: postgres
+          # Test-only value for a throwaway CI container, not a real secret.
+          POSTGRES_PASSWORD: ci-test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d jncrd_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv python install 3.11
+      - run: uv sync --frozen
+      # Alembic from empty and real PGVector add/search/delete (fake embeddings, no OpenAI).
+      - run: uv run pytest tests_postgres -rs
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          TEST_DATABASE_URL: postgresql://postgres:ci-test-only@localhost:5432/jncrd_test
+          # Fail rather than skip if the URL above ever goes missing.
+          REQUIRE_POSTGRES: "1"
+
   e2e-smoke:
     name: Playwright smoke (frontend only)
     runs-on: ubuntu-24.04
