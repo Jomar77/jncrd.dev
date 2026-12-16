@@ -8,7 +8,6 @@ export interface Message {
 }
 
 export interface UseChatOptions {
-  email: string;
   token: string | null;
   isVerified: boolean;
   questionsRemaining: number;
@@ -23,14 +22,18 @@ export interface UseChatResult {
   isTyping: boolean;
   showWelcome: boolean;
   isBackendDown: boolean;
+  isBackendBusy: boolean;
   inputRef: React.RefObject<HTMLInputElement>;
   messagesEndRef: React.RefObject<HTMLDivElement>;
   handleSend: (text?: string) => Promise<void>;
   handleKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
+// 429 and 5xx mean the API answered but can't serve right now: stay on the real chat.
+export const BUSY_MESSAGE = 'The assistant is busy, try again shortly.';
+const isBusyStatus = (status: number) => status === 429 || status >= 500;
+
 export function useChat({
-  email,
   token,
   isVerified,
   questionsRemaining,
@@ -47,6 +50,8 @@ export function useChat({
 
   // isBackendDown starts as false — only flips after a failed health check or API call
   const [isBackendDown, setIsBackendDown] = useState(forceBackupBot);
+  // The API answered with 429 or 5xx: keep the real chat, but say it's busy.
+  const [isBackendBusy, setIsBackendBusy] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,9 +72,12 @@ export function useChat({
 
     const checkBackend = async () => {
       try {
-        const res = await fetch(`${API_URL}/`);
-        if (!res.ok) throw new Error('Backend error status');
+        // Switch to /health/live once the API has it (#9).
+        const res = await fetch(`${API_URL}/health`);
+        // Any HTTP answer means the API is reachable; only a network failure means down.
+        // A 5xx without CORS headers (some proxy errors) still throws here and falls back.
         setIsBackendDown(false);
+        setIsBackendBusy(isBusyStatus(res.status));
       } catch (err) {
         console.warn('Backend is not available. Enabling local backup bot.', err);
         setIsBackendDown(true);
@@ -108,14 +116,23 @@ export function useChat({
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ email, question: message }),
+        body: JSON.stringify({ question: message }),
       });
 
-      const data = await res.json() as { answer?: string; detail?: string; questions_remaining?: number };
+      // A proxy's 502/503 page may not be JSON; that's still an answer, not an outage.
+      const data = await res.json().catch(() => ({})) as { answer?: string; detail?: string; questions_remaining?: number };
 
       if (res.ok) {
+        setIsBackendBusy(false);
         setMessages(prev => [...prev, { role: 'assistant', content: data.answer ?? '' }]);
         if (data.questions_remaining !== undefined) setQuestionsRemaining(data.questions_remaining);
+        setIsTyping(false);
+      } else if (isBusyStatus(res.status)) {
+        setIsBackendBusy(true);
+        // Keep the API's own text (e.g. the daily budget message or an error ref); a rate
+        // limit or a proxy page has none, so fall back to the generic busy text.
+        const busyMsg = typeof data.detail === 'string' ? data.detail : BUSY_MESSAGE;
+        setMessages(prev => [...prev, { role: 'assistant', content: `**Notice:** ${busyMsg}` }]);
         setIsTyping(false);
       } else {
         const errMsg = typeof data.detail === 'string' ? data.detail : 'An error occurred.';
@@ -147,6 +164,7 @@ export function useChat({
     isTyping,
     showWelcome,
     isBackendDown,
+    isBackendBusy,
     inputRef,
     messagesEndRef,
     handleSend,
