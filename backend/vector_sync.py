@@ -5,11 +5,16 @@ then delete only the ids that are no longer in it. Unchanged chunks keep their
 rows and cost no embedding calls. Kept free of rag_engine so it can be tested
 against a real store without OpenAI.
 """
+import threading
 import uuid
 from typing import Iterable, List, Set
 
 # Fixed namespace for chunk ids. Changing it re-embeds every chunk once.
 CHUNK_ID_NAMESPACE = uuid.UUID("6f1d3c2a-8b4e-4f7a-9c1d-2e5b7a9f0c13")
+
+# Two syncs interleaving could delete each other's chunks. The API runs one
+# uvicorn worker (see Dockerfile), so a process lock is enough.
+_sync_lock = threading.Lock()
 
 
 def chunk_id(collection_name: str, text: str) -> str:
@@ -42,6 +47,11 @@ def sync_chunks(store, texts: Iterable[str]) -> None:
     Order matters: embed (may fail, nothing touched yet), upsert the new chunks,
     then delete the stale ones.
     """
+    with _sync_lock:
+        _sync_chunks(store, texts)
+
+
+def _sync_chunks(store, texts: Iterable[str]) -> None:
     unique: List[str] = list(dict.fromkeys(texts))
     ids = [chunk_id(store.collection_name, t) for t in unique]
     have = existing_ids(store)
