@@ -18,7 +18,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { FiSend, FiArrowDown, FiTerminal } from 'react-icons/fi';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useChat } from '@/hooks/useChat';
+import { BUSY_MESSAGE, useChat } from '@/hooks/useChat';
 import { useConsent } from '@/hooks/useConsent';
 import { AuthGate } from '@/components/chat/AuthGate';
 import { ChatBubble } from '@/components/chat/ChatBubble';
@@ -138,7 +138,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
               )}
               {!isBackupMode && isBackendBusy && (
                 <Text fontSize="xs" color="whiteAlpha.700" textAlign="right" role="status">
-                  The assistant is busy, try again shortly.
+                  {BUSY_MESSAGE}
                 </Text>
               )}
               {isBackupMode && (

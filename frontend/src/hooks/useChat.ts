@@ -30,7 +30,7 @@ export interface UseChatResult {
 }
 
 // 429 and 5xx mean the API answered but can't serve right now: stay on the real chat.
-const BUSY_MESSAGE = 'The assistant is busy, try again shortly.';
+export const BUSY_MESSAGE = 'The assistant is busy, try again shortly.';
 const isBusyStatus = (status: number) => status === 429 || status >= 500;
 
 export function useChat({
@@ -75,6 +75,7 @@ export function useChat({
         // Switch to /health/live once the API has it (#9).
         const res = await fetch(`${API_URL}/health`);
         // Any HTTP answer means the API is reachable; only a network failure means down.
+        // A 5xx without CORS headers (some proxy errors) still throws here and falls back.
         setIsBackendDown(false);
         setIsBackendBusy(isBusyStatus(res.status));
       } catch (err) {
@@ -128,7 +129,10 @@ export function useChat({
         setIsTyping(false);
       } else if (isBusyStatus(res.status)) {
         setIsBackendBusy(true);
-        setMessages(prev => [...prev, { role: 'assistant', content: `**Notice:** ${BUSY_MESSAGE}` }]);
+        // Keep the API's own text (e.g. the daily budget message or an error ref); a rate
+        // limit or a proxy page has none, so fall back to the generic busy text.
+        const busyMsg = typeof data.detail === 'string' ? data.detail : BUSY_MESSAGE;
+        setMessages(prev => [...prev, { role: 'assistant', content: `**Notice:** ${busyMsg}` }]);
         setIsTyping(false);
       } else {
         const errMsg = typeof data.detail === 'string' ? data.detail : 'An error occurred.';
