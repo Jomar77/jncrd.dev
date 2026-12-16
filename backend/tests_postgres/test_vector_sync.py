@@ -71,3 +71,15 @@ def test_chunk_ids_are_stable_and_per_collection():
     assert chunk_id("resume_vectors", "profile") == chunk_id("resume_vectors", "profile")
     assert chunk_id("resume_vectors", "profile") != chunk_id("resume_vectors", "job")
     assert chunk_id("resume_vectors", "profile") != chunk_id("other", "profile")
+
+
+def test_first_sync_replaces_rows_added_without_stable_ids(store):
+    """Rows from before this change have random ids; the first sync swaps them out."""
+    from backend.vector_sync import sync_chunks
+
+    store.add_texts(["profile", "job"])  # random ids, as the old sync wrote them
+
+    sync_chunks(store, ["profile", "project"])
+
+    assert contents(store) == {"profile", "project"}
+    assert len(store.similarity_search("profile", k=10)) == 2
