@@ -1,6 +1,7 @@
 from typing import List, Optional
 from pydantic import BaseModel
 from .rag_engine import vectorstore
+from .vector_sync import sync_chunks
 
 class ProfileDto(BaseModel):
     name: str
@@ -55,11 +56,6 @@ class ResumeSyncPayload(BaseModel):
     version: int
     data: ResumeSyncDto
 
-def clear_collection():
-    """Deletes all embeddings for the configured collection to make way for the new sync."""
-    vectorstore.delete_collection()
-    vectorstore.create_collection()
-
 def process_and_embed_resume(payload: ResumeSyncPayload):
     """Chunks the resume data and embeds it into PGVector."""
     data = payload.data
@@ -101,11 +97,7 @@ def process_and_embed_resume(payload: ResumeSyncPayload):
         chunk = f"Skill Profile: {sp.name}\nYears Experience: {sp.yearsExperience}\nSkills: {', '.join(sp.skills)}"
         chunks.append(chunk)
 
-    # Compute embeddings before touching existing data. If this fails (e.g. an
-    # OpenAI outage or rate limit), the old collection is left intact instead
-    # of being wiped out first, which would otherwise empty the chatbot's
-    # knowledge base until the next successful sync.
-    computed_embeddings = vectorstore.embedding_function.embed_documents(chunks)
-
-    clear_collection()
-    vectorstore.add_embeddings(texts=chunks, embeddings=computed_embeddings)
+    # Upsert by stable ids, then delete stale ones: the collection is never empty
+    # mid-sync, a failed embedding call changes nothing, and unchanged chunks
+    # aren't re-embedded.
+    sync_chunks(vectorstore, chunks)
