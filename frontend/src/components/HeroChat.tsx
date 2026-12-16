@@ -45,13 +45,13 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
   const { hasConsented } = useConsent();
 
   const chat = useChat({
-    email: auth.email,
     token: auth.token,
     isVerified: auth.isVerified,
     questionsRemaining: auth.questionsRemaining,
     setQuestionsRemaining: auth.setQuestionsRemaining,
     onBackupMode: () => setIsBackupMode(true),
   });
+  const { isBackendBusy } = chat;
 
   return (
     <Box as="section" id="hero" minH="100vh" display="flex" flexDirection="column" alignItems="center" justifyContent="center" position="relative" overflow="hidden" px={4}>
@@ -135,6 +135,11 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
             <VStack spacing={2} align="stretch">
               {!isBackupMode && (
                 <Text fontSize="xs" color="brand.300" textAlign="right">{auth.questionsRemaining} questions remaining</Text>
+              )}
+              {!isBackupMode && isBackendBusy && (
+                <Text fontSize="xs" color="whiteAlpha.700" textAlign="right" role="status">
+                  The assistant is busy, try again shortly.
+                </Text>
               )}
               {isBackupMode && (
                 <Text fontSize="xs" color="accent.cyan" textAlign="right">
