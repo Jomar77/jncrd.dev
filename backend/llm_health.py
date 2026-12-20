@@ -1,10 +1,16 @@
 """Whether the chat model still answers (#10).
 
 Without visitors nothing notices a retired model, a revoked key or an empty
-billing balance, so a tiny canary call runs a minute after startup and then
-daily, or every 15 minutes while it is failing. Real answers update the same record. Readiness fails when the last
-outcome is an error, or when there has been no success for 26 hours.
-Only the error's class name is kept; its text can carry keys or model names.
+billing balance. A tiny canary call runs a minute after startup. After that
+the loop wakes every 15 minutes and calls again when the last outcome is a
+failure, or nothing has succeeded for a day. Real answers update the same
+record, so a busy day needs no canary, and a visitor's failed call is
+rechecked within 15 minutes instead of keeping readiness red until tomorrow.
+
+Readiness fails when the last outcome is an error, or when there has been no
+success for 26 hours. Only the error's class name is kept; its text can carry
+keys or model names. The record lives in this process, which is fine with the
+Dockerfile's single uvicorn worker; with --workers each worker keeps its own.
 """
 import asyncio
 import logging
@@ -20,9 +26,9 @@ CANARY_PROMPT = "Reply with the single word OK."
 CANARY_MAX_TOKENS = 64
 FIRST_DELAY_SECONDS = 60
 INTERVAL_SECONDS = 24 * 3600
-# After a failure, check again sooner so one network blip doesn't keep
-# readiness red until tomorrow. Failed calls bill nothing.
-RETRY_SECONDS = 15 * 60
+CHECK_SECONDS = 15 * 60
+# Used when the API reports no usage, so the canary is priced at its own size.
+CANARY_INPUT_TOKENS = 20
 STALE_AFTER = timedelta(hours=26)
 
 
@@ -65,6 +71,12 @@ def is_healthy(now: Optional[datetime] = None) -> bool:
     return last.ok and now - last.at <= STALE_AFTER
 
 
+def canary_due(now: Optional[datetime] = None) -> bool:
+    now = now or _now()
+    last = _last
+    return last is None or not last.ok or now - last.at >= timedelta(seconds=INTERVAL_SECONDS)
+
+
 def reset() -> None:
     global _last, _started
     with _lock:
@@ -102,6 +114,9 @@ def run_canary() -> None:
     from . import rag_engine
     from .routers.chat import cost_cents
 
+    # A reasoning model can spend all 64 tokens thinking and return empty
+    # content. That still counts as success: the call proved the key, the model
+    # and the billing work, which is all this checks. Don't check the content.
     try:
         response = rag_engine.llm.invoke(CANARY_PROMPT, max_tokens=CANARY_MAX_TOKENS)
     except Exception as exc:
@@ -112,7 +127,8 @@ def run_canary() -> None:
     record_success()
     usage = response.usage_metadata if isinstance(getattr(response, "usage_metadata", None), dict) else {}
     try:
-        _add_cost(cost_cents(usage.get("input_tokens", 0), usage.get("output_tokens", 0)))
+        _add_cost(cost_cents(usage.get("input_tokens") or CANARY_INPUT_TOKENS,
+                             usage.get("output_tokens") or CANARY_MAX_TOKENS))
     except Exception:
         logger.exception("LLM canary: could not add its cost to today's budget")
 
@@ -120,9 +136,9 @@ def run_canary() -> None:
 async def canary_loop() -> None:
     await asyncio.sleep(FIRST_DELAY_SECONDS)
     while True:
-        try:
-            await asyncio.to_thread(run_canary)
-        except Exception:
-            logger.exception("LLM canary loop error")
-        last = last_outcome()
-        await asyncio.sleep(RETRY_SECONDS if last and not last.ok else INTERVAL_SECONDS)
+        if canary_due():
+            try:
+                await asyncio.to_thread(run_canary)
+            except Exception:
+                logger.exception("LLM canary loop error")
+        await asyncio.sleep(CHECK_SECONDS)

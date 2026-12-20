@@ -105,44 +105,70 @@ def test_no_outcome_yet_is_ready_until_26_hours_after_start(client, resume_loade
     assert ready(client).json()["failed"] == ["llm"]
 
 
-def test_loop_waits_a_minute_then_runs_daily_and_survives_errors(monkeypatch):
-    sleeps, runs = [], []
+def loop_with(monkeypatch, run, on_sleep=None, max_sleeps=5):
+    sleeps = []
 
     async def fake_sleep(seconds):
         sleeps.append(seconds)
-        if len(sleeps) > 3:
+        if on_sleep:
+            on_sleep(len(sleeps))
+        if len(sleeps) >= max_sleeps:
             raise asyncio.CancelledError
+
+    monkeypatch.setattr(llm_health.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(llm_health, "run_canary", run)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(llm_health.canary_loop())
+    return sleeps
+
+
+def test_loop_waits_a_minute_then_checks_every_15_minutes_and_survives_errors(monkeypatch):
+    runs = []
 
     def run():
         runs.append(1)
         raise RuntimeError("unexpected")
 
-    monkeypatch.setattr(llm_health.asyncio, "sleep", fake_sleep)
-    monkeypatch.setattr(llm_health, "run_canary", run)
-    with pytest.raises(asyncio.CancelledError):
-        asyncio.run(llm_health.canary_loop())
-    assert sleeps == [60, 24 * 3600, 24 * 3600, 24 * 3600]
-    assert len(runs) == 3
+    sleeps = loop_with(monkeypatch, run, max_sleeps=4)
+    assert sleeps == [60, 15 * 60, 15 * 60, 15 * 60]
+    assert len(runs) == 3  # nothing recorded yet, so every check calls
 
 
-def test_loop_checks_again_in_15_minutes_after_a_failure(monkeypatch):
-    sleeps = []
-
-    async def fake_sleep(seconds):
-        sleeps.append(seconds)
-        if len(sleeps) > 3:
-            raise asyncio.CancelledError
-
-    outcomes = iter([False, True, False])
+def test_loop_retries_a_failed_canary_then_rests_after_a_success(monkeypatch):
+    outcomes = iter([False, True])
+    runs = []
 
     def run():
+        runs.append(1)
         if next(outcomes):
             llm_health.record_success()
         else:
             llm_health.record_failure(ModelGone())
 
-    monkeypatch.setattr(llm_health.asyncio, "sleep", fake_sleep)
-    monkeypatch.setattr(llm_health, "run_canary", run)
-    with pytest.raises(asyncio.CancelledError):
-        asyncio.run(llm_health.canary_loop())
-    assert sleeps == [60, 15 * 60, 24 * 3600, 15 * 60]
+    loop_with(monkeypatch, run, max_sleeps=5)
+    assert len(runs) == 2
+
+
+def test_a_visitors_failed_call_is_rechecked_within_15_minutes(monkeypatch):
+    llm_health.record_success()
+    runs = []
+
+    def visitor_call_fails(sleep_count):
+        if sleep_count == 2:
+            llm_health.record_failure(ModelGone())
+
+    def run():
+        runs.append(1)
+        llm_health.record_success()
+
+    sleeps = loop_with(monkeypatch, run, on_sleep=visitor_call_fails, max_sleeps=4)
+    assert sleeps == [60, 15 * 60, 15 * 60, 15 * 60]
+    assert len(runs) == 1
+
+
+def test_canary_is_due_again_a_day_after_the_last_success():
+    now = datetime.now(timezone.utc)
+    llm_health.record_success(now=now - timedelta(hours=23))
+    assert not llm_health.canary_due(now)
+    llm_health.record_success(now=now - timedelta(hours=24, minutes=1))
+    assert llm_health.canary_due(now)
