@@ -7,6 +7,7 @@ from langchain_postgres.vectorstores import PGVector
 from langchain_core.prompts import PromptTemplate
 from langchain_openai import ChatOpenAI
 from .config import settings
+from . import llm_health
 
 # We expect the DB URL and Collection Name to be provided by the user
 DATABASE_URL = settings.get_vector_db_url
@@ -134,7 +135,12 @@ def get_answer(question: str) -> ChatResult:
     docs = get_retriever().invoke(question)
     context = "\n\n".join(doc.page_content for doc in docs)
     formatted_prompt = prompt.format(context=context, input=question)
-    response = llm.invoke(formatted_prompt)
+    try:
+        response = llm.invoke(formatted_prompt)
+    except Exception as exc:
+        llm_health.record_failure(exc)
+        raise
+    llm_health.record_success()
     content = response.content.strip()
     usage = response.usage_metadata if isinstance(getattr(response, "usage_metadata", None), dict) else {}
     tokens = (usage.get("input_tokens", 0), usage.get("output_tokens", 0))

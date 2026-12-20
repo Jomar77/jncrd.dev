@@ -123,3 +123,26 @@ def test_loop_waits_a_minute_then_runs_daily_and_survives_errors(monkeypatch):
         asyncio.run(llm_health.canary_loop())
     assert sleeps == [60, 24 * 3600, 24 * 3600, 24 * 3600]
     assert len(runs) == 3
+
+
+def test_loop_checks_again_in_15_minutes_after_a_failure(monkeypatch):
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) > 3:
+            raise asyncio.CancelledError
+
+    outcomes = iter([False, True, False])
+
+    def run():
+        if next(outcomes):
+            llm_health.record_success()
+        else:
+            llm_health.record_failure(ModelGone())
+
+    monkeypatch.setattr(llm_health.asyncio, "sleep", fake_sleep)
+    monkeypatch.setattr(llm_health, "run_canary", run)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(llm_health.canary_loop())
+    assert sleeps == [60, 15 * 60, 24 * 3600, 15 * 60]
