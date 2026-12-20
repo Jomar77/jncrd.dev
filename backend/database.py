@@ -5,7 +5,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 # Use PostgreSQL URL from environment variable
 DATABASE_URL = settings.database_url
 
-engine = create_engine(DATABASE_URL)
+engine = create_engine(DATABASE_URL, **settings.engine_args(DATABASE_URL))
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 

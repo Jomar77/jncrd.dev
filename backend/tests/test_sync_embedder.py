@@ -57,7 +57,7 @@ def test_process_and_embed_resume_syncs_its_chunks_into_the_vectorstore(monkeypa
 
     sync_embedder.process_and_embed_resume(_make_payload())
 
-    assert seen["store"] is sync_embedder.vectorstore
+    assert seen["store"] is sync_embedder.rag_engine.get_vectorstore()
     assert len(seen["texts"]) == 1 and seen["texts"][0].startswith("Profile Summary for Test:")
 
 
