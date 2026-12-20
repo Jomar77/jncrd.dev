@@ -13,7 +13,7 @@ from alembic import command
 from datetime import datetime, timedelta, timezone
 
 from .config import settings
-from .database import engine, Base, SessionLocal
+from .database import Base, SessionLocal
 from .limiter import limiter
 from .routers import auth, chat, health, sync
 from . import models

@@ -28,6 +28,7 @@ def test_importing_rag_engine_opens_no_vector_store():
 
 def test_vector_store_is_built_once_and_retried_after_a_failure(monkeypatch):
     importlib.reload(rag_engine)
+    monkeypatch.setattr(rag_engine, "_vectorstore", None)
     store = object()
     attempts = []
 
