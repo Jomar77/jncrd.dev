@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from .config import settings
 from .database import engine, Base, SessionLocal
 from .limiter import limiter
-from .routers import auth, chat, sync
+from .routers import auth, chat, health, sync
 from . import models
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -98,16 +98,10 @@ async def add_request_id(request: Request, call_next):
 app.include_router(auth.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(sync.router, prefix="/api")
+app.include_router(health.router, prefix="/api")
 
 # Apply global rate limit to all endpoints
 # Note: slowapi requires limits to be set per-endpoint. We will enforce it there if needed.
-
-@app.get("/api")
-@app.get("/api/")
-@app.get("/api/health")
-def health_check(request: Request):
-    """Liveness check used by Railway's healthcheck and uptime monitoring."""
-    return {"status": "ok", "message": "API is running."}
 
 @app.get("/")
 def root(request: Request):
