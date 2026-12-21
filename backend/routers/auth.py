@@ -1,5 +1,11 @@
+import hashlib
+import hmac
 import logging
 import secrets
+import threading
+import time
+from collections import defaultdict, deque
+
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy.orm import Session
@@ -16,28 +22,72 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 resend.api_key = settings.resend_api_key
 
+OTP_TTL_SECONDS = 600
+
+
+def code_hash(email: str, code: str) -> str:
+    """HMAC-SHA256 of email and code, keyed with the JWT secret. The plain code is never stored (#8)."""
+    message = f"{email.strip().lower()}:{code}".encode()
+    return hmac.new(settings.jwt_secret_key.encode(), message, hashlib.sha256).hexdigest()
+
+
+class SendCaps:
+    """In-memory OTP email caps (#8): per address per hour, and in total per UTC day.
+
+    The API runs as one uvicorn process, so a process-wide counter is enough; a
+    restart clears it. Addresses are kept only as hashes.
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self.reset()
+
+    def reset(self) -> None:
+        self._recent: dict[str, deque] = defaultdict(deque)
+        self._day = ""
+        self._day_count = 0
+
+    def allow(self, email: str) -> bool:
+        key = hashlib.sha256(email.strip().lower().encode()).hexdigest()
+        now = time.time()
+        today = time.strftime("%Y-%m-%d", time.gmtime(now))
+        with self._lock:
+            if today != self._day:
+                self._day, self._day_count = today, 0
+                # Forget addresses with no send in the last hour, so memory doesn't grow.
+                for k in [k for k, q in self._recent.items() if not q or now - q[-1] > 3600]:
+                    del self._recent[k]
+            sent = self._recent[key]
+            while sent and now - sent[0] > 3600:
+                sent.popleft()
+            if len(sent) >= settings.otp_sends_per_address_per_hour or self._day_count >= settings.otp_daily_send_cap:
+                return False
+            sent.append(now)
+            self._day_count += 1
+            return True
+
+
+send_caps = SendCaps()
+OTP_SENT = {"message": "OTP sent to email"}
+
 @router.post("/request-otp")
 @limiter.limit("5/minute")
 def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Depends(get_db)):
     """Generate a 6-digit OTP for the given email and send it via Resend.
 
-    Creates a Visitor record if one doesn't already exist. If no RESEND_API_KEY
-    is configured, the OTP is printed to the server console instead of emailed.
-    Rate limited to 5 requests/minute per client.
+    Stores only a hash of the code. No visitor row is created here; that waits
+    for a successful verify-otp. At most 3 sends per address per hour and
+    otp_daily_send_cap in total per day; a capped request gets the same answer
+    as a sent one, so the cap can't be used to probe addresses. If no
+    RESEND_API_KEY is configured, the OTP is logged instead of emailed (not in
+    production). Rate limited to 5 requests/minute per client.
     """
-    # Generate 6-digit OTP
+    if not send_caps.allow(req.email):
+        logger.info("OTP send capped")
+        return OTP_SENT
+
     otp_code = str(secrets.randbelow(900000) + 100000)
-    
-    # Save to db
-    db_otp = models.OTPRequest(email=req.email, otp_code=otp_code)
-    db.add(db_otp)
-    
-    # Ensure visitor exists
-    visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).first()
-    if not visitor:
-        visitor = models.Visitor(email=req.email)
-        db.add(visitor)
-        
+    db.add(models.OTPRequest(email=req.email, code_hash=code_hash(req.email, otp_code)))
     db.commit()
 
     # Send email (if API key is set)
@@ -58,7 +108,7 @@ def request_otp(req: schemas.OTPRequestBase, request: Request, db: Session = Dep
         else:
             logger.warning("DEV MODE: OTP for %s is %s", req.email, otp_code)
 
-    return {"message": "OTP sent to email"}
+    return OTP_SENT
 
 
 @router.post("/verify-otp", response_model=schemas.Token)
@@ -86,7 +136,7 @@ def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(g
     if otp_created.tzinfo is None:
         otp_created = otp_created.replace(tzinfo=timezone.utc)
     now_utc = datetime.now(timezone.utc)
-    if (now_utc - otp_created).total_seconds() > 600:
+    if (now_utc - otp_created).total_seconds() > OTP_TTL_SECONDS:
         raise HTTPException(status_code=400, detail="OTP expired")
 
     # Check for brute-force lockout
@@ -95,7 +145,7 @@ def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(g
         db.commit()
         raise HTTPException(status_code=400, detail="Too many failed attempts. Please request a new OTP.")
 
-    if otp_record.otp_code != req.otp_code:
+    if not hmac.compare_digest(otp_record.code_hash or "", code_hash(req.email, req.otp_code)):
         otp_record.failed_attempts += 1
         db.commit()
         if otp_record.failed_attempts >= 5:
@@ -107,10 +157,11 @@ def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(g
     # Mark as used
     otp_record.is_used = True
     
-    # Verify Visitor
+    # The visitor row is created here, on the first successful verification (#8).
     visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).first()
     if not visitor:
-        raise HTTPException(status_code=400, detail="Visitor record not found. Please request a new OTP.")
+        visitor = models.Visitor(email=req.email, questions_asked=0)
+        db.add(visitor)
     visitor.is_verified = True
     
     db.commit()

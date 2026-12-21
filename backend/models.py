@@ -16,7 +16,7 @@ class OTPRequest(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, index=True)
-    otp_code = Column(String)
+    code_hash = Column(String)  # HMAC-SHA256 of email and code (#8); the code itself is never stored
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     is_used = Column(Boolean, default=False)
     failed_attempts = Column(Integer, default=0, nullable=False)
