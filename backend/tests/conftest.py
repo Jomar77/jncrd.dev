@@ -50,13 +50,29 @@ app.dependency_overrides[get_db] = override_get_db
 # To mock a specific module function imported in another module, 
 # it's usually easier to use pytest-mock or monkeypatch in the test itself.
 
+def _alembic_upgrade():
+    from alembic import command
+    from alembic.config import Config
+
+    backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    cfg = Config(os.path.join(backend_dir, "alembic.ini"))
+    cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
+    command.upgrade(cfg, "head")
+
+
 @pytest.fixture(scope="session")
 def setup_db():
-    # Create the test db
-    Base.metadata.create_all(bind=engine)
-    yield
-    # Drop it after tests
+    # Build the test db with the real migrations, as the app's startup does. Startup
+    # no longer falls back to create_all (#12), so a create_all schema without
+    # alembic_version would make every TestClient fail to start.
     Base.metadata.drop_all(bind=engine)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE IF EXISTS alembic_version")
+    _alembic_upgrade()
+    yield
+    Base.metadata.drop_all(bind=engine)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("DROP TABLE IF EXISTS alembic_version")
 
 @pytest.fixture
 def client(setup_db):

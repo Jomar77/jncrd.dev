@@ -43,7 +43,7 @@ def _patch_rag(monkeypatch, llm_content="A normal answer about Jomar."):
     """Replace retriever and llm with controlled fakes; return the llm mock."""
     fake_retriever = MagicMock()
     fake_retriever.invoke.return_value = [_fake_doc("Jomar built a React SPA.")]
-    monkeypatch.setattr(rag_engine, "retriever", fake_retriever)
+    monkeypatch.setattr(rag_engine, "get_retriever", lambda: fake_retriever)
 
     fake_llm = MagicMock()
     fake_response = MagicMock()

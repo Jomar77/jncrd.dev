@@ -13,7 +13,7 @@ from alembic import command
 from datetime import datetime, timedelta, timezone
 
 from .config import settings
-from .database import engine, Base, SessionLocal
+from .database import Base, SessionLocal
 from .limiter import limiter
 from .routers import auth, chat, health, sync
 from . import models
@@ -38,20 +38,19 @@ async def cleanup_expired_otps():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Run database migrations (Alembic) on startup in a threadpool to prevent blocking the event loop
+    # Run database migrations (Alembic) on startup in a threadpool to prevent blocking the event loop.
+    # A failed migration stops startup: create_all can't alter existing tables, so falling back to it
+    # would run the app on a half-migrated schema with nothing reported.
+    backend_dir = os.path.dirname(os.path.abspath(__file__))
+    alembic_cfg = Config(os.path.join(backend_dir, "alembic.ini"))
+    alembic_cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
     try:
-        backend_dir = os.path.dirname(os.path.abspath(__file__))
-        ini_path = os.path.join(backend_dir, "alembic.ini")
-        alembic_cfg = Config(ini_path)
-        alembic_cfg.set_main_option("script_location", os.path.join(backend_dir, "alembic"))
-        
-        # Run upgrade synchronously in threadpool
         await run_in_threadpool(command.upgrade, alembic_cfg, "head")
-        logger.info("Database migrations applied successfully via lifespan startup.")
     except Exception:
-        logger.exception("Database migration failed via lifespan. Falling back to create_all.")
-        await run_in_threadpool(Base.metadata.create_all, bind=engine)
-        
+        logger.exception("Database migration failed; refusing to start.")
+        raise
+    logger.info("Database migrations applied successfully via lifespan startup.")
+
     cleanup_task = asyncio.create_task(cleanup_expired_otps())
     yield
     cleanup_task.cancel()

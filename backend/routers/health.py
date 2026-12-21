@@ -1,7 +1,8 @@
 """Liveness and readiness.
 
 live: the process is up. No I/O, so a slow database never restarts the container.
-ready: the chatbot can answer. Database reachable and resume chunks loaded.
+ready: the chatbot can answer. Database reachable, vector store connected and
+resume chunks loaded.
 Failed checks are named; error text never leaves the process.
 """
 import logging
@@ -11,6 +12,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from .. import rag_engine
 from ..database import get_db
 
 logger = logging.getLogger(__name__)
@@ -18,10 +20,9 @@ router = APIRouter()
 
 
 def resume_chunk_count() -> int:
-    from ..rag_engine import vectorstore
     from ..vector_sync import existing_ids
 
-    return len(existing_ids(vectorstore))
+    return len(existing_ids(rag_engine.get_vectorstore()))
 
 
 @router.get("")
@@ -41,11 +42,17 @@ def ready(db: Session = Depends(get_db)):
         logger.exception("Readiness: database check failed")
         failed.append("database")
     try:
-        if resume_chunk_count() < 1:
-            failed.append("resume_data")
+        rag_engine.get_vectorstore()
     except Exception:
-        logger.exception("Readiness: resume store check failed")
-        failed.append("resume_data")
+        logger.exception("Readiness: vector store not connected")
+        failed.append("vector_store")
+    else:
+        try:
+            if resume_chunk_count() < 1:
+                failed.append("resume_data")
+        except Exception:
+            logger.exception("Readiness: resume store check failed")
+            failed.append("resume_data")
 
     if failed:
         return JSONResponse(status_code=503, content={"status": "unavailable", "failed": failed})

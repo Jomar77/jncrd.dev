@@ -38,4 +38,14 @@ class Settings(BaseSettings):
     def get_vector_db_url(self) -> str:
         return self.vector_db_url if self.vector_db_url else self.database_url
 
+    @staticmethod
+    def engine_args(url: str) -> dict:
+        """SQLAlchemy engine options: check pooled connections before use, so the API
+        recovers on its own after Postgres restarts, and give up connecting after 5 s
+        instead of the OS default of about two minutes. SQLite (tests) takes neither."""
+        if not url.startswith("postgres"):
+            return {}
+        return {"pool_pre_ping": True, "connect_args": {"connect_timeout": 5}}
+
+
 settings = Settings()

@@ -1,6 +1,6 @@
 from typing import List, Optional
 from pydantic import BaseModel
-from .rag_engine import vectorstore
+from . import rag_engine
 from .vector_sync import sync_chunks
 
 class ProfileDto(BaseModel):
@@ -100,4 +100,4 @@ def process_and_embed_resume(payload: ResumeSyncPayload):
     # Upsert by stable ids, then delete stale ones: the collection is never empty
     # mid-sync, a failed embedding call changes nothing, and unchanged chunks
     # aren't re-embedded.
-    sync_chunks(vectorstore, chunks)
+    sync_chunks(rag_engine.get_vectorstore(), chunks)
