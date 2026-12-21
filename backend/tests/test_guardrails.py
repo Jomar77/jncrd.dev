@@ -13,18 +13,9 @@ from backend.routers import chat
 
 
 def _auth_headers(client, email):
-    client.post("/api/auth/request-otp", json={"email": email})
-    from backend.tests.conftest import TestingSessionLocal
-    from backend.models import OTPRequest
-    db = TestingSessionLocal()
-    otp_record = (
-        db.query(OTPRequest)
-        .filter(OTPRequest.email == email)
-        .order_by(OTPRequest.id.desc())
-        .first()
-    )
-    otp_code = otp_record.otp_code
-    db.close()
+    from backend.tests.conftest import request_code
+
+    otp_code = request_code(client, email)
     resp = client.post("/api/auth/verify-otp", json={"email": email, "otp_code": otp_code})
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
 

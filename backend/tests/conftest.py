@@ -79,6 +79,28 @@ def client(setup_db):
     with TestClient(app) as c:
         yield c
 
+def request_code(client, email, code="123456"):
+    """Request an OTP for email and return the code that was sent.
+
+    The database holds only a hash of the code (#8), so tests fix the code instead
+    of reading it back.
+    """
+    from unittest.mock import patch
+
+    with patch("backend.routers.auth.secrets.randbelow", return_value=int(code) - 100000):
+        resp = client.post("/api/auth/request-otp", json={"email": email})
+    assert resp.status_code == 200
+    return code
+
+
+@pytest.fixture(autouse=True)
+def reset_otp_send_caps():
+    from backend.routers import auth
+
+    auth.send_caps.reset()
+    yield
+
+
 @pytest.fixture
 def mock_rag(monkeypatch):
     monkeypatch.setattr(chat, "get_answer", override_get_answer)
