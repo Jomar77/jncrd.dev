@@ -16,7 +16,7 @@ from .config import settings
 from .database import Base, SessionLocal
 from .limiter import limiter
 from .routers import auth, chat, health, sync
-from . import models
+from . import llm_health, models
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -63,8 +63,10 @@ async def lifespan(app: FastAPI):
     logger.info("Database migrations applied successfully via lifespan startup.")
 
     cleanup_task = asyncio.create_task(cleanup_expired_otps())
+    canary_task = asyncio.create_task(llm_health.canary_loop())
     yield
     cleanup_task.cancel()
+    canary_task.cancel()
 
 app = FastAPI(
     title="Jomar Resume AI Chat",
