@@ -85,3 +85,44 @@ def test_cleanup_removes_codes_older_than_the_ten_minute_expiry(client):
     with patch.object(main, "SessionLocal", TestingSessionLocal):
         main._delete_expired_otps()
     assert _rows(OTPRequest, "old@example.com") == []
+
+
+def test_a_refused_send_keeps_no_record_of_the_address():
+    caps = auth.SendCaps()
+    with patch.object(settings, "otp_daily_send_cap", 0):
+        assert not caps.allow("refused@example.com")
+    assert caps._recent == {}
+
+
+def test_hitting_the_daily_cap_logs_one_warning(caplog):
+    caps = auth.SendCaps()
+    with patch.object(settings, "otp_daily_send_cap", 1), caplog.at_level("WARNING", logger=auth.logger.name):
+        assert caps.allow("first@example.com")
+        assert not caps.allow("second@example.com")
+        assert not caps.allow("third@example.com")
+    assert [r.levelname for r in caplog.records].count("WARNING") == 1
+
+
+def test_a_visitor_created_by_a_parallel_verify_still_verifies(client):
+    """Two verifies racing: the other one inserts the visitor between our lookup and commit."""
+    email = "race@example.com"
+    code = request_code(client, email)
+    from sqlalchemy.orm import Session
+
+    original_add = Session.add
+    raced = []
+
+    def add_after_a_rival_insert(self, obj, *a, **k):
+        if isinstance(obj, Visitor) and obj.email == email and not raced:
+            raced.append(True)
+            rival = TestingSessionLocal()
+            rival.add(Visitor(email=email, questions_asked=0))
+            rival.commit()
+            rival.close()
+        return original_add(self, obj, *a, **k)
+
+    with patch.object(Session, "add", add_after_a_rival_insert):
+        resp = client.post("/api/auth/verify-otp", json={"email": email, "otp_code": code})
+    assert resp.status_code == 200
+    rows = _rows(Visitor, email)
+    assert len(rows) == 1 and rows[0].is_verified
