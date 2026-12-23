@@ -1,5 +1,41 @@
-import { Box, Container, Heading, Text, VStack, Link, useColorModeValue, Button } from '@chakra-ui/react';
+import { Box, Container, Heading, Text, VStack, Link, useColorModeValue, Button, UnorderedList, ListItem } from '@chakra-ui/react';
+import type { ReactNode } from 'react';
 import Navbar from '@/components/layout/Navbar';
+import policy from '@/content/privacy-policy.md?raw';
+
+// Bold spans only; the policy file uses nothing else inline.
+function inline(text: string): ReactNode[] {
+  return text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+}
+
+// #21: one source for the policy. Renders the headings, bullets and paragraphs
+// of src/content/privacy-policy.md, which is the whole of what that file uses.
+function renderPolicy(md: string): ReactNode[] {
+  const out: ReactNode[] = [];
+  let bullets: string[] = [];
+  const flush = () => {
+    if (bullets.length) {
+      out.push(
+        <UnorderedList key={out.length} spacing={2} pl={2}>
+          {bullets.map((b, i) => <ListItem key={i}>{inline(b)}</ListItem>)}
+        </UnorderedList>,
+      );
+      bullets = [];
+    }
+  };
+  for (const line of md.split('\n')) {
+    if (line.startsWith('- ')) {
+      bullets.push(line.slice(2));
+      continue;
+    }
+    flush();
+    if (line.startsWith('# ')) out.push(<Heading key={out.length} as="h1" size="2xl" className="gradient-text">{line.slice(2)}</Heading>);
+    else if (line.startsWith('## ')) out.push(<Heading key={out.length} as="h2" size="md">{line.slice(3)}</Heading>);
+    else if (line.trim()) out.push(<Text key={out.length}>{inline(line)}</Text>);
+  }
+  flush();
+  return out;
+}
 
 export default function Compliance() {
   const bg = useColorModeValue('white', '#0d0d0d');
@@ -11,35 +47,9 @@ export default function Compliance() {
       <Container maxW="container.md" pt={32} pb={16}>
         <VStack align="start" spacing={6}>
           <Button as="a" href="/" variant="outline" size="sm" mb={4}>&larr; Back to home</Button>
-          <Heading as="h1" size="2xl" className="gradient-text">Privacy and compliance</Heading>
-          
-          <Text fontSize="lg" fontWeight="bold">Data collection and privacy</Text>
+          {renderPolicy(policy)}
           <Text>
-            The AI chatbot on this website asks for your email address.
-            We use it to verify you with a one-time password (OTP). Jomar may also use it to contact you about a question you asked or if you want to connect.
-          </Text>
-
-          <Text fontSize="lg" fontWeight="bold">Email verification</Text>
-          <Text>
-            We email you a one-time password to verify your identity and to stop spam and abuse of the AI service.
-            We store your email in our database. We do not sell it or share it with advertisers.
             The <Link href="/otp-compliance" color="brand.400" textDecoration="underline">OTP and anti-harvesting compliance policy</Link> covers anti-spam law and email harvesting.
-          </Text>
-
-          <Text fontSize="lg" fontWeight="bold">Chat logging and evaluations</Text>
-          <Text>
-            Our database logs every question you ask the AI chatbot and every answer it gives.
-            We use these logs for quality checks and AI evaluations, and Jomar may review them.
-            Do not share sensitive or personal information in the chat beyond your email address.
-          </Text>
-
-          <Text fontSize="lg" fontWeight="bold">Rate limiting and abuse prevention</Text>
-          <Text>
-            To share access fairly and keep API costs down, we limit requests per IP address and allow 3 questions per verified user.
-          </Text>
-
-          <Text fontSize="sm" color="gray.500" mt={8}>
-            Last updated: {new Date().toLocaleDateString()}
           </Text>
         </VStack>
       </Container>
