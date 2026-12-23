@@ -94,13 +94,14 @@ def test_a_refused_send_keeps_no_record_of_the_address():
     assert caps._recent == {}
 
 
-def test_hitting_the_daily_cap_logs_one_warning(caplog):
+def test_hitting_the_daily_cap_logs_one_warning():
+    # Patched directly: alembic's fileConfig disables existing loggers, so caplog misses them.
     caps = auth.SendCaps()
-    with patch.object(settings, "otp_daily_send_cap", 1), caplog.at_level("WARNING", logger=auth.logger.name):
+    with patch.object(settings, "otp_daily_send_cap", 1), patch.object(auth.logger, "warning") as warning:
         assert caps.allow("first@example.com")
         assert not caps.allow("second@example.com")
         assert not caps.allow("third@example.com")
-    assert [r.levelname for r in caplog.records].count("WARNING") == 1
+    assert warning.call_count == 1
 
 
 def test_a_visitor_created_by_a_parallel_verify_still_verifies(client):

@@ -4,10 +4,11 @@ import logging
 import secrets
 import threading
 import time
-from collections import defaultdict, deque
+from collections import deque
 
 import resend
 from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from datetime import datetime, timezone
 
@@ -43,9 +44,10 @@ class SendCaps:
         self.reset()
 
     def reset(self) -> None:
-        self._recent: dict[str, deque] = defaultdict(deque)
+        self._recent: dict[str, deque] = {}
         self._day = ""
         self._day_count = 0
+        self._day_warned = False
 
     def allow(self, email: str) -> bool:
         key = hashlib.sha256(email.strip().lower().encode()).hexdigest()
@@ -53,16 +55,22 @@ class SendCaps:
         today = time.strftime("%Y-%m-%d", time.gmtime(now))
         with self._lock:
             if today != self._day:
-                self._day, self._day_count = today, 0
+                self._day, self._day_count, self._day_warned = today, 0, False
                 # Forget addresses with no send in the last hour, so memory doesn't grow.
                 for k in [k for k, q in self._recent.items() if not q or now - q[-1] > 3600]:
                     del self._recent[k]
-            sent = self._recent[key]
+            if self._day_count >= settings.otp_daily_send_cap:
+                if not self._day_warned:
+                    self._day_warned = True
+                    logger.warning("OTP daily send cap reached; no more codes go out today")
+                return False
+            sent = self._recent.get(key, deque())
             while sent and now - sent[0] > 3600:
                 sent.popleft()
-            if len(sent) >= settings.otp_sends_per_address_per_hour or self._day_count >= settings.otp_daily_send_cap:
+            if len(sent) >= settings.otp_sends_per_address_per_hour:
                 return False
             sent.append(now)
+            self._recent[key] = sent
             self._day_count += 1
             return True
 
@@ -163,8 +171,16 @@ def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(g
         visitor = models.Visitor(email=req.email, questions_asked=0)
         db.add(visitor)
     visitor.is_verified = True
-    
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        # A parallel verify for the same address inserted the visitor first.
+        db.rollback()
+        otp_record.is_used = True
+        visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).one()
+        visitor.is_verified = True
+        db.commit()
 
     # Issue JWT Token
     access_token = create_access_token(data={"sub": visitor.email})
