@@ -120,7 +120,7 @@ export default function OTPCompliance() {
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Opt-out and deletion.</strong> You keep full ownership of your email address. To have your email address and chat transcripts deleted from our database, email <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We will delete your data within 48 hours.</Text>
+                  <Text><strong>Opt-out and deletion.</strong> You keep full ownership of your email address. To have your email address deleted from our database, email <Link href="mailto:hello@jncrd.dev" color="brand.400">hello@jncrd.dev</Link>. We store no chat transcripts. See the <Link href="/compliance" color="brand.400">privacy policy</Link> for how long we keep your address.</Text>
                 </ListItem>
               </List>
             </VStack>
@@ -140,16 +140,13 @@ export default function OTPCompliance() {
                 Data protection and security
               </Heading>
               <Text fontSize="md" lineHeight="1.6" color="whiteAlpha.800">
-                We store email addresses in a database with restricted access. We do not sell, rent
-                or share them with third parties, including advertising networks. If you do not verify
-                your email or start a chat, we save no logs.
+                We store email addresses in a database with restricted access. We do not sell or rent
+                them, or share them with advertising networks. Resend, our email provider, gets your
+                address only to send the code. We store no chat logs.
               </Text>
             </VStack>
           </Box>
 
-          <Text fontSize="xs" color="gray.500" mt={4}>
-            Last updated: {new Date().toLocaleDateString()}
-          </Text>
         </VStack>
       </Container>
     </Box>
