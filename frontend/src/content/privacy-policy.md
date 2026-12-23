@@ -24,7 +24,7 @@ These companies are based in the United States, so your information may be handl
 
 ## How long we keep it
 
-- **When you ask for a code:** we store your email address with a hash of the code, never the code itself. Both are deleted within about half an hour unless you sign in.
+- **When you ask for a code:** we store your email address with a hash of the code, never the code itself. Both are deleted within about half an hour. If you sign in, your email address is kept as below.
 - **Once you sign in:** your email address is kept for 90 days from your first sign-in, then deleted.
 - **Send limits:** to cap how many codes go to one address, the server keeps a hash of the address in memory until it clears old entries, usually within a day or two. A restart clears it too.
 
