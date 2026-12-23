@@ -176,7 +176,7 @@ def verify_otp(req: schemas.OTPVerify, request: Request, db: Session = Depends(g
         db.commit()
     except IntegrityError:
         # A parallel verify for the same address inserted the visitor first.
-        db.rollback()
+        db.rollback()  # also drops is_used, so mark the code used again
         otp_record.is_used = True
         visitor = db.query(models.Visitor).filter(models.Visitor.email == req.email).one()
         visitor.is_verified = True

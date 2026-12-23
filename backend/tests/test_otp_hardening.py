@@ -2,6 +2,7 @@
 from unittest.mock import patch
 
 import resend
+from sqlalchemy.orm import Session
 
 from backend.config import settings
 from backend.models import OTPRequest, Visitor
@@ -108,8 +109,6 @@ def test_a_visitor_created_by_a_parallel_verify_still_verifies(client):
     """Two verifies racing: the other one inserts the visitor between our lookup and commit."""
     email = "race@example.com"
     code = request_code(client, email)
-    from sqlalchemy.orm import Session
-
     original_add = Session.add
     raced = []
 
