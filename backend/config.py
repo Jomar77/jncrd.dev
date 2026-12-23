@@ -36,6 +36,7 @@ class Settings(BaseSettings):
     otp_sends_per_address_per_hour: int = 3
     otp_daily_send_cap: int = 50
     # Visitor emails (#20) are kept this many days from sign-up, then deleted.
+    # The privacy policy (frontend/src/content/privacy-policy.md) quotes this; change both.
     visitor_retention_days: int = Field(90, ge=1)
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")

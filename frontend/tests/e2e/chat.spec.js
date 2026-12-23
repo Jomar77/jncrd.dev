@@ -123,3 +123,14 @@ test('a 503 with a detail from the API shows that detail', async ({ page }) => {
   await expect(page.getByText(/taking a rest today/)).toBeVisible();
   await expect(page.getByText('Backup bot')).toHaveCount(0);
 });
+
+// #21: the Compliance page shows the policy from src/content/privacy-policy.md, line for line.
+test('compliance page shows the privacy policy text', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const policy = readFileSync(new URL('../../src/content/privacy-policy.md', import.meta.url), 'utf8');
+  await page.goto('/compliance');
+  for (const line of policy.split('\n').filter((l) => l.trim())) {
+    const text = line.replace(/^(#{1,2}|-) /, '').replaceAll('**', '');
+    await expect(page.locator('body')).toContainText(text);
+  }
+});
