@@ -24,7 +24,7 @@ IS_PRODUCTION = settings.environment == "production"
 
 def _delete_expired_otps():
     with SessionLocal() as db:
-        cutoff = datetime.now(timezone.utc) - timedelta(minutes=15)
+        cutoff = datetime.now(timezone.utc) - timedelta(minutes=10)  # codes expire after 10 minutes
         db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
         db.commit()
 

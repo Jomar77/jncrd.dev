@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     llm_input_usd_per_mtok: float = 0.10
     llm_output_usd_per_mtok: float = 0.50
     max_daily_cents: float = 50.0
+    # OTP emails (#8): at most 3 per address per hour, and this many in total per UTC day.
+    otp_sends_per_address_per_hour: int = 3
+    otp_daily_send_cap: int = 50
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 

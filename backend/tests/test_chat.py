@@ -1,3 +1,4 @@
+from backend.tests.conftest import request_code
 import pytest
 
 def test_chat_unauthorized(client):
@@ -7,15 +8,7 @@ def test_chat_unauthorized(client):
 
 def test_chat_authorized(client, mock_rag):
     # 1. Request OTP
-    client.post("/api/auth/request-otp", json={"email": "chatuser@example.com"})
-    
-    # 2. Get OTP code from DB
-    from backend.tests.conftest import TestingSessionLocal
-    from backend.models import OTPRequest
-    db = TestingSessionLocal()
-    otp_record = db.query(OTPRequest).filter(OTPRequest.email == "chatuser@example.com").first()
-    otp_code = otp_record.otp_code
-    db.close()
+    otp_code = request_code(client, "chatuser@example.com")
 
     # 3. Verify OTP and get Token
     auth_resp = client.post("/api/auth/verify-otp", json={"email": "chatuser@example.com", "otp_code": otp_code})
