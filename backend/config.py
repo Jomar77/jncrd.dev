@@ -1,6 +1,7 @@
 from typing import Optional
 import os
 from dotenv import load_dotenv
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Load backend-specific env variables into os.environ for LangChain
@@ -34,6 +35,8 @@ class Settings(BaseSettings):
     # OTP emails (#8): at most 3 per address per hour, and this many in total per UTC day.
     otp_sends_per_address_per_hour: int = 3
     otp_daily_send_cap: int = 50
+    # Visitor emails (#20) are kept this many days from sign-up, then deleted.
+    visitor_retention_days: int = Field(90, ge=1)
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
