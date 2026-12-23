@@ -28,12 +28,22 @@ def _delete_expired_otps():
         db.query(models.OTPRequest).filter(models.OTPRequest.created_at < cutoff).delete()
         db.commit()
 
+def _purge_visitors():
+    """#20: keep visitor emails only while the 3-question quota needs them."""
+    now = datetime.now(timezone.utc)
+    with SessionLocal() as db:
+        old = models.Visitor.created_at < now - timedelta(days=settings.visitor_retention_days)
+        stale_unverified = models.Visitor.is_verified.isnot(True) & (models.Visitor.created_at < now - timedelta(hours=24))
+        db.query(models.Visitor).filter(old | stale_unverified).delete(synchronize_session=False)
+        db.commit()
+
 async def cleanup_expired_otps():
     while True:
         try:
             await run_in_threadpool(_delete_expired_otps)
+            await run_in_threadpool(_purge_visitors)
         except Exception as e:
-            logger.exception("Error cleaning up OTPs")
+            logger.exception("Error cleaning up OTPs and old visitors")
         await asyncio.sleep(600)
 
 @asynccontextmanager
