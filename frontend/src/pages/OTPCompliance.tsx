@@ -86,7 +86,7 @@ export default function OTPCompliance() {
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Follow-up.</strong> Jomar can email you about a question you asked or an opportunity you want to discuss.</Text>
+                  <Text><strong>Follow-up.</strong> Jomar may reply if you write to him or want to discuss an opportunity.</Text>
                 </ListItem>
               </List>
             </VStack>
@@ -116,7 +116,7 @@ export default function OTPCompliance() {
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
-                  <Text><strong>Clear sender.</strong> Every email we send names the sender as Jomar from <Link href="https://jncrd.dev" color="brand.400">jncrd.dev</Link>.</Text>
+                  <Text><strong>Clear sender.</strong> Every code comes from noreply@otp.jncrd.dev, sent as <Link href="https://jncrd.dev" color="brand.400">jncrd.dev</Link>.</Text>
                 </ListItem>
                 <ListItem display="flex" alignItems="start" gap={2}>
                   <ListIcon as={FiCheckCircle} color="brand.400" mt={1} />
@@ -146,7 +146,6 @@ export default function OTPCompliance() {
               </Text>
             </VStack>
           </Box>
-
         </VStack>
       </Container>
     </Box>

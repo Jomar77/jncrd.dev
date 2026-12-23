@@ -7,7 +7,7 @@ This policy covers the AI chatbot on jncrd.dev, Jomar Nacorda's portfolio site. 
 ## What we collect
 
 - **Your email address**, when you ask for a sign-in code. We need it to send the code, to stop spam and abuse of the AI service, and to count your questions. Jomar may also use it to reply if you write to him.
-- **Your questions.** Each question is sent to OpenAI to write the answer. We don't save your questions or the answers in our database.
+- **Your questions.** Your question is sent to OpenAI to write the answer. We don't save your questions or the answers in our database.
 - **Your IP address**, which our server holds in memory to limit how many requests one address can make. If you go over a limit, the server's log records your IP address with the limit you reached.
 
 Your browser also keeps your email address and sign-in token in its local storage, so you stay signed in. Our code sets no cookies.
@@ -24,9 +24,9 @@ These companies are based in the United States, so your information may be handl
 
 ## How long we keep it
 
-- **When you ask for a code:** we store your email address with a hash of the code, never the code itself. Both are deleted within 20 minutes unless you sign in.
+- **When you ask for a code:** we store your email address with a hash of the code, never the code itself. Both are deleted within about half an hour unless you sign in.
 - **Once you sign in:** your email address is kept for 90 days from your first sign-in, then deleted.
-- **Send limits:** to cap how many codes go to one address, the server keeps a hash of the address in memory until the next day at most. A restart clears it.
+- **Send limits:** to cap how many codes go to one address, the server keeps a hash of the address in memory until it clears old entries, usually within a day or two. A restart clears it too.
 
 ## Your rights
 
