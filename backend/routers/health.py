@@ -1,8 +1,9 @@
 """Liveness and readiness.
 
 live: the process is up. No I/O, so a slow database never restarts the container.
-ready: the chatbot can answer. Database reachable, vector store connected and
-resume chunks loaded.
+ready: the chatbot can answer. Database reachable, vector store connected,
+resume chunks loaded and the model's last call (canary or real) succeeded
+within 26 hours.
 Failed checks are named; error text never leaves the process.
 """
 import logging
@@ -12,7 +13,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from .. import rag_engine
+from .. import llm_health, rag_engine
 from ..database import get_db
 
 logger = logging.getLogger(__name__)
@@ -53,6 +54,8 @@ def ready(db: Session = Depends(get_db)):
         except Exception:
             logger.exception("Readiness: resume store check failed")
             failed.append("resume_data")
+    if not llm_health.is_healthy():
+        failed.append("llm")
 
     if failed:
         return JSONResponse(status_code=503, content={"status": "unavailable", "failed": failed})
