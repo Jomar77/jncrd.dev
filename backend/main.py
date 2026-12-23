@@ -33,6 +33,7 @@ def _purge_visitors():
     now = datetime.now(timezone.utc)
     with SessionLocal() as db:
         old = models.Visitor.created_at < now - timedelta(days=settings.visitor_retention_days)
+        # Since #8 rows are created verified, so this only catches rows from before it.
         stale_unverified = models.Visitor.is_verified.isnot(True) & (models.Visitor.created_at < now - timedelta(hours=24))
         db.query(models.Visitor).filter(old | stale_unverified).delete(synchronize_session=False)
         db.commit()

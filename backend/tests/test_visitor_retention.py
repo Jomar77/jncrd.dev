@@ -44,3 +44,12 @@ def test_the_retention_period_comes_from_settings(setup_db):
             patch.object(settings, "visitor_retention_days", 7):
         main._purge_visitors()
     assert "ret-ten-days@example.com" not in _emails()
+
+
+def test_a_retention_below_one_day_is_refused():
+    import pytest
+    from pydantic import ValidationError
+
+    from backend.config import Settings
+    with pytest.raises(ValidationError):
+        Settings(visitor_retention_days=0)
