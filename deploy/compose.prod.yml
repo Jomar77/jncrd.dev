@@ -1,0 +1,85 @@
+# Production stack for the jncrd.dev API on the homelab box (#15).
+# The frontend is on Vercel; only the API and its Postgres run here.
+# Applied by hand (see deploy/README.md). Nothing deploys this automatically.
+#
+#   docker compose -f deploy/compose.prod.yml config   # check (reads deploy/.env)
+#   docker compose -f deploy/compose.prod.yml up -d --build
+#
+# Every ${VAR:?...} must be set in deploy/.env, or compose stops before it
+# changes anything. Copy the values from the running stack in ~/stacks/jncrd.
+
+name: jncrd
+
+x-hardening: &hardening
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  api:
+    <<: *hardening
+    build:
+      context: ../backend
+    image: jncrd-api:${API_TAG:?set API_TAG, e.g. the git short SHA}
+    container_name: ${API_CONTAINER:?copy the API container name from the running stack}
+    env_file: [.env]               # chmod 600; names in .env.example
+    environment:
+      ENVIRONMENT: production
+      # Libraries that cache to $HOME write to the tmpfs instead.
+      XDG_CACHE_HOME: /tmp/.cache
+      HOME: /tmp
+    read_only: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    cap_drop: [ALL]
+    mem_limit: ${API_MEM_LIMIT:?set from docker stats, e.g. 768m}
+    # No ports: the reverse proxy reaches it on the edge network.
+    networks: [edge, data-jncrd]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    <<: *hardening
+    # pgvector on Postgres 18, as CI runs. Pin to what the box runs today:
+    # docker inspect --format '{{.Config.Image}}' <db container>
+    image: ${DB_IMAGE:?copy the running db image tag, e.g. pgvector/pgvector:0.8.1-pg18}
+    container_name: ${DB_CONTAINER:?copy the db container name from the running stack}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?}
+      POSTGRES_USER: ${POSTGRES_USER:?}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes:
+      # Where the running stack mounts it (pg18 images default to /var/lib/postgresql).
+      # A wrong path starts a new, empty cluster inside the old volume.
+      - "pgdata:${PGDATA_MOUNT:?copy the mount target from docker inspect}"
+    read_only: true
+    tmpfs:
+      - "/tmp:size=64m,mode=1777"
+      - "/var/run/postgresql:size=1m,uid=999,gid=999,mode=2775"
+    cap_drop: [ALL]
+    # The entrypoint chowns the data directory and drops to the postgres user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    shm_size: 128m
+    mem_limit: ${DB_MEM_LIMIT:?set from docker stats, e.g. 512m}
+    # No ports: only the API reaches it, on data-jncrd.
+    networks: [data-jncrd]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+    # The volume the running stack uses. external, so a wrong name fails
+    # instead of starting an empty database.
+    external: true
+    name: "${PGDATA_VOLUME:?copy the volume name from docker volume ls}"
+
+networks:
+  edge:
+    external: true
+  data-jncrd:
+    external: true
