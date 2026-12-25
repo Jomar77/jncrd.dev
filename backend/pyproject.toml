@@ -8,19 +8,16 @@ dependencies = [
     "alembic>=1.18.4",
     "email-validator",
     "fastapi",
-    "httpx",
     "langchain",
     "langchain-community",
     "langchain-openai",
     "langchain-postgres",
     "openai",
     "pgvector",
-    "psycopg2-binary",
+    "psycopg[binary]",
     "pydantic",
     "pydantic-settings",
     "pyjwt",
-    "pytest",
-    "pytest-asyncio",
     "python-dotenv",
     "resend",
     "slowapi",
@@ -29,4 +26,9 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["playwright>=1.60.0"]
+dev = [
+    "httpx",
+    "playwright>=1.60.0",
+    "pytest",
+    "pytest-asyncio",
+]

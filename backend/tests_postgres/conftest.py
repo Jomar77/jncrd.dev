@@ -12,6 +12,10 @@ from unittest.mock import MagicMock
 import pytest
 
 TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL")
+if TEST_DATABASE_URL and TEST_DATABASE_URL.startswith(("postgresql://", "postgres://")):
+    # The app has one Postgres driver, psycopg 3 (#17); backend.config rewrites
+    # plain URLs the same way.
+    TEST_DATABASE_URL = "postgresql+psycopg://" + TEST_DATABASE_URL.split("://", 1)[1]
 
 if TEST_DATABASE_URL:
     # backend.config reads these on import (alembic/env.py uses settings.database_url).

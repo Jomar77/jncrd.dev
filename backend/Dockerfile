@@ -1,4 +1,6 @@
-FROM python:3.11-slim AS builder
+# python:3.11-slim, pinned by digest (#17). Until Dependabot (#18) is set up, bump it by hand:
+# docker buildx imagetools inspect python:3.11-slim (the "Digest:" line).
+FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d AS builder
 
 WORKDIR /app
 
@@ -7,7 +9,7 @@ RUN pip install --no-cache-dir uv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-FROM python:3.11-slim
+FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
 
 WORKDIR /app
 
