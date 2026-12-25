@@ -30,6 +30,17 @@ def test_uv_and_npm_get_minor_and_patch_only():
         assert {"dependency-name": "*", "update-types": ["version-update:semver-major"]} in u["ignore"]
 
 
-def test_langchain_postgres_minor_bumps_are_held_back():
+def test_langchain_postgres_is_held_back_entirely():
+    # It is on 0.0.x, where Dependabot calls every release a patch, and any of
+    # them could drop the deprecated PGVector class.
     ignores = _updates()[("uv", "/backend")]["ignore"]
-    assert {"dependency-name": "langchain-postgres", "update-types": ["version-update:semver-minor"]} in ignores
+    assert {"dependency-name": "langchain-postgres"} in ignores
+
+
+def test_base_images_stay_on_the_runtime_ci_tests():
+    # A new Python minor or Node major is a major upgrade, not a weekly bump.
+    python = _updates()[("docker", "/backend")]["ignore"]
+    assert {"dependency-name": "python",
+            "update-types": ["version-update:semver-major", "version-update:semver-minor"]} in python
+    node = _updates()[("docker", "/frontend")]["ignore"]
+    assert {"dependency-name": "node", "update-types": ["version-update:semver-major"]} in node
