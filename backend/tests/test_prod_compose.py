@@ -40,7 +40,8 @@ def test_db_image_is_set_per_box_not_latest():
 def test_secrets_only_in_the_env_file():
     text = (DEPLOY / "compose.prod.yml").read_text(encoding="utf-8")
     assert _compose()["services"]["api"]["env_file"] == [".env"]
-    assert not re.search(r"(PASSWORD|SECRET|KEY)\s*:\s*[^$\s]", text)
+    # A secret-looking key may only take its value from deploy/.env.
+    assert not re.search(r"^\s*\w*(PASSWORD|SECRET|KEY)\w*:\s*(?!\$\{)\S", text, re.M)
     example = (DEPLOY / ".env.example").read_text(encoding="utf-8")
     filled = [ln for ln in example.splitlines() if ln and not ln.startswith("#") and not ln.endswith("=")]
     assert filled == []
