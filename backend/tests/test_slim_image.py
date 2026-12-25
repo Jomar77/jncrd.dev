@@ -21,9 +21,10 @@ def test_postgres_urls_use_psycopg_3(url):
 
 
 def test_other_urls_are_left_alone():
-    s = Settings(jwt_secret_key="x" * 32, database_url="sqlite:///./t.db", _env_file=None)
+    s = Settings(jwt_secret_key="x" * 32, database_url="sqlite:///./t.db",
+                 vector_db_url="sqlite:///./v.db", _env_file=None)
     assert s.database_url == "sqlite:///./t.db"
-    assert s.vector_db_url is None
+    assert s.vector_db_url == "sqlite:///./v.db"
 
 
 def test_runtime_dependencies_have_no_test_tools_or_psycopg2():
