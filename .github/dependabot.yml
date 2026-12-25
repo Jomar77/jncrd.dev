@@ -1,0 +1,59 @@
+# Weekly dependency and base-image updates (#18). Each ecosystem opens one
+# grouped PR. uv and npm get minor and patch only; majors are done by hand,
+# since the repo treats major upgrades as one-way doors.
+version: 2
+updates:
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      backend-python:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+      # langchain-postgres deprecated its PGVector class (used in rag_engine.py
+      # and vector_sync.py) in favour of PGVectorStore; a minor bump could remove
+      # it. Move to PGVectorStore first, then drop this rule.
+      - dependency-name: langchain-postgres
+        update-types: [version-update:semver-minor]
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend-npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: "*"
+        update-types: [version-update:semver-major]
+
+  # Base images. backend/Dockerfile pins python:3.11-slim by digest (#17);
+  # Dependabot proposes the new digest when the tag moves.
+  - package-ecosystem: docker
+    directory: /backend
+    schedule:
+      interval: weekly
+    groups:
+      backend-images:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /frontend
+    schedule:
+      interval: weekly
+    groups:
+      frontend-images:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
