@@ -1,4 +1,4 @@
-# python:3.11-slim, pinned by digest (#17). Until Dependabot (#18) is set up, bump it by hand:
+# python:3.11-slim, pinned by digest (#17). Bump it by hand:
 # docker buildx imagetools inspect python:3.11-slim (the "Digest:" line).
 FROM python:3.11-slim@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d AS builder
 
