@@ -5,7 +5,7 @@ Personal site jncrd.dev with a RAG chatbot that answers visitor questions from r
 ## Stack
 - **Backend** (`backend/`): Python 3.11 (CI), FastAPI, SQLAlchemy, Alembic (migrations run on FastAPI startup), Postgres + pgvector via langchain-postgres, uv. One router per domain in `backend/routers/`.
 - **Frontend** (`frontend/`): React 19 + TypeScript, Vite, Chakra UI + Emotion, Framer Motion, react-router-dom. Components PascalCase in `src/components/{layout,sections}/`, routed pages in `src/pages/`.
-- **Deploy:** frontend on Vercel (root `frontend`), backend on the homelab; manual `cd.yml` workflow exists for Railway/Vercel.
+- **Deploy:** frontend on Vercel (root `frontend`), backend on the homelab; manual `cd.yml` deploys the frontend to Vercel; the backend is deployed by hand on the box.
 
 ## Commands
 - Backend tests: `cd backend && uv run pytest` (CI sets `PYTHONPATH` to the repo root)

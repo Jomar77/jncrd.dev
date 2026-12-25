@@ -1,3 +1,5 @@
+> **Historical.** The backend moved from Railway to the homelab in Dec 2026, and `cd.yml` no longer deploys it (#16). Kept for the record; don't follow it.
+
 # Railway Deployment Checklist
 
 Code-side pre-flight fixes are done (see commit history). Everything below needs a
