@@ -51,8 +51,9 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:?}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
     volumes:
-      # pg18 images keep data under /var/lib/postgresql/18/docker, so mount the parent.
-      - pgdata:/var/lib/postgresql
+      # Where the running stack mounts it (pg18 images default to /var/lib/postgresql).
+      # A wrong path starts a new, empty cluster inside the old volume.
+      - "pgdata:${PGDATA_MOUNT:?copy the mount target from docker inspect}"
     read_only: true
     tmpfs:
       - "/tmp:size=64m,mode=1777"

@@ -30,6 +30,8 @@ def test_networks_and_volume_are_the_existing_ones():
     assert all(net["external"] for net in compose["networks"].values())
     # A wrong volume name must fail, not start an empty database.
     assert compose["volumes"]["pgdata"]["external"] is True
+    # ...and so must a wrong mount path, which would start a new cluster inside it.
+    assert compose["services"]["db"]["volumes"] == ["pgdata:${PGDATA_MOUNT:?copy the mount target from docker inspect}"]
 
 
 def test_db_image_is_set_per_box_not_latest():
