@@ -1,7 +1,8 @@
-# Manual deploy: gh workflow run cd.yml -f target=both
+# Manual deploy: gh workflow run cd.yml -f target=frontend
+# The backend runs on the homelab and is deployed by hand there (#16).
 # Production only, from main. Runs CI on the same SHA first.
 # TEMPLATE NOTES (when copying to another repo): change `working-directory: backend`,
-# Node/Python versions in run-tests.yml, and the RAILWAY_SERVICE / VERCEL_* variables.
+# Node/Python versions in run-tests.yml, and the VERCEL_* variables.
 name: CD
 
 on:
@@ -10,8 +11,8 @@ on:
       target:
         description: What to deploy
         type: choice
-        options: [backend, frontend, both]
-        default: both
+        options: [frontend]
+        default: frontend
 
 permissions:
   contents: read
@@ -24,32 +25,10 @@ jobs:
   ci:
     uses: ./.github/workflows/run-tests.yml
 
-  deploy-backend:
-    name: Deploy backend (Railway)
-    needs: ci
-    if: github.ref == 'refs/heads/main' && (inputs.target == 'backend' || inputs.target == 'both')
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    environment: production
-    defaults:
-      run:
-        working-directory: backend # Dockerfile build context
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - name: Install Railway CLI
-        run: npm i -g @railway/cli
-      - name: Deploy
-        run: railway up --service "$RAILWAY_SERVICE" --ci
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }} # project token (production env secret)
-          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
-
   deploy-frontend:
     name: Deploy frontend (Vercel)
     needs: ci
-    if: github.ref == 'refs/heads/main' && (inputs.target == 'frontend' || inputs.target == 'both')
+    if: github.ref == 'refs/heads/main' && inputs.target == 'frontend'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production

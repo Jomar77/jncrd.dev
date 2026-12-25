@@ -1,3 +1,5 @@
+> **Historical.** The backend moved from Railway to the homelab in Dec 2026, and `cd.yml` no longer deploys it (#16). Kept for the record; don't follow it.
+
 # CI/CD rollout plan (manual-trigger GitHub Actions), rev 2 (evaluator changes applied)
 
 ## Goal
