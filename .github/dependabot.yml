@@ -15,10 +15,10 @@ updates:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
       # langchain-postgres deprecated its PGVector class (used in rag_engine.py
-      # and vector_sync.py) in favour of PGVectorStore; a minor bump could remove
-      # it. Move to PGVectorStore first, then drop this rule.
+      # and vector_sync.py) in favour of PGVectorStore. It is on 0.0.x, where
+      # every release counts as a patch and could remove the class, so it is held
+      # back entirely. Move to PGVectorStore first, then drop this rule.
       - dependency-name: langchain-postgres
-        update-types: [version-update:semver-minor]
 
   - package-ecosystem: npm
     directory: /frontend
@@ -32,8 +32,9 @@ updates:
       - dependency-name: "*"
         update-types: [version-update:semver-major]
 
-  # Base images. backend/Dockerfile pins python:3.11-slim by digest (#17);
-  # Dependabot proposes the new digest when the tag moves.
+  # Base images. backend/Dockerfile pins python:3.11-slim by digest (#17), and
+  # Dependabot proposes new digests for it. CI tests Python 3.11 and Node 20, so
+  # a new Python minor or Node major is held back: that's a major upgrade.
   - package-ecosystem: docker
     directory: /backend
     schedule:
@@ -41,6 +42,9 @@ updates:
     groups:
       backend-images:
         patterns: ["*"]
+    ignore:
+      - dependency-name: python
+        update-types: [version-update:semver-major, version-update:semver-minor]
 
   - package-ecosystem: docker
     directory: /frontend
@@ -49,6 +53,9 @@ updates:
     groups:
       frontend-images:
         patterns: ["*"]
+    ignore:
+      - dependency-name: node
+        update-types: [version-update:semver-major]
 
   - package-ecosystem: github-actions
     directory: /
