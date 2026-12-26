@@ -1,7 +1,7 @@
 # jncrd.dev
 
-Jomar's personal portfolio site — a React frontend backed by a FastAPI service that
-powers an AI chatbot ("HeroChat") answering visitor questions about his resume.
+Jomar's portfolio site: a React frontend and a FastAPI service behind a chatbot
+("HeroChat") that answers visitor questions about his resume.
 
 ## How it works
 
@@ -44,9 +44,16 @@ cd frontend && npm run test:e2e    # Playwright e2e tests
 cd frontend && npm run lint        # ESLint (TypeScript + JS)
 ```
 
+## Deploying
+
+- **Frontend:** Vercel, deployed by `.github/workflows/cd.yml`.
+- **API and Postgres:** the homelab box, from `deploy/compose.prod.yml`, applied by hand.
+  See `deploy/README.md`. Nothing in CI touches the box.
+
 ## Project docs
 
-- `CLAUDE.md` — conventions and workflow for AI-assisted development on this repo.
-- `docs/design.md` — frontend design system reference (tokens, components, animations).
-- `frontend/src/content/privacy-policy.md` — the privacy policy (NZ Privacy Act 2020), shown on /compliance; `docs/dpa_reviews.md` — processor notes.
-- `docs/DATABASE_SEPARATION_TODO.md` — history of the database isolation migration.
+- `CLAUDE.md`: conventions and workflow for AI-assisted development on this repo.
+- `docs/design.md`: frontend design system reference (tokens, components, animations).
+- `frontend/src/content/privacy-policy.md`: the privacy policy (NZ Privacy Act 2020), shown on /compliance.
+- `docs/dpa_reviews.md`: processor notes.
+- `docs/DATABASE_SEPARATION_TODO.md`: history of the database isolation migration.
