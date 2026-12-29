@@ -120,7 +120,7 @@ drive_chat() {
   } >"$out/db.txt"
   sed -E 's/(OTP for [^ ]+ is )[0-9]{6}/\1******/' "$STATE/api.log" >"$out/api.log"
   cat "$out/db.txt"
-  grep -q "^$email|t|0$" "$out/db.txt" || die "visitor row not verified with 0 questions used"
+  grep -q "^$email|t|0$" <(sed -n '/chatbot_visitors/,/chatbot_otps/p' "$out/db.txt") || die "visitor row not verified with 0 questions used"
   grep -q "^$email|t|0$" <(sed -n '/chatbot_otps/,$p' "$out/db.txt") || die "otp not marked used"
   say "PASS chat-signin  evidence: $out"
 }
@@ -164,7 +164,8 @@ cleanup() {
   docker rm -f verify-jncrd-web verify-jncrd-db >/dev/null 2>&1 || true
   docker ps -aq --filter name=verify-jncrd-pw- | xargs -r docker rm -f >/dev/null
   docker volume rm verify-jncrd-pgdata >/dev/null 2>&1 || true
-  rm -rf "$STATE"
+  rm -f "$STATE"/api.pid "$STATE"/api.log "$STATE"/otp.txt
+  rmdir "$STATE" 2>/dev/null || echo "left $STATE (holds files cleanup did not create)"
   say "cleaned up (evidence kept in $OUT_ROOT)"
 }
 
