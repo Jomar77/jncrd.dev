@@ -49,7 +49,7 @@ export default function HeroChat({ onScrollDown }: { onScrollDown: () => void })
     isVerified: auth.isVerified,
     questionsRemaining: auth.questionsRemaining,
     setQuestionsRemaining: auth.setQuestionsRemaining,
-    onBackupMode: () => setIsBackupMode(true),
+    onBackupMode: auth.escalateToBackupMode,
   });
   const { isBackendBusy } = chat;
 
