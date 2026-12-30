@@ -79,6 +79,24 @@ test('a network error on the health check still switches to the backup bot', asy
   await expect(page.getByText('Backup bot')).toBeVisible();
 });
 
+// A new visitor (not verified) with the API down must get the backup bot straight
+// away, not an email form whose Send OTP is the only way out.
+test('a new visitor with the API down gets the backup bot without the email form', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    localStorage.setItem('gdpr_consent', 'true');
+  });
+  await page.route('**/api/**', (route) => route.abort('connectionrefused'));
+
+  await page.goto('/');
+
+  await expect(page.getByText('Backup bot')).toBeVisible();
+  await expect(page.getByPlaceholder('your@email.com')).toHaveCount(0);
+  await page.getByPlaceholder("Ask me anything about Jomar's resume...").fill('What are your skills?');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('paragraph').filter({ hasText: 'What are your skills?' })).toBeVisible();
+});
+
 test('the chat request no longer sends the email', async ({ page }) => {
   await startVerifiedWithHealthCheck(page);
   await page.addInitScript(() => localStorage.setItem('jncrd_email', 'visitor@example.com'));
