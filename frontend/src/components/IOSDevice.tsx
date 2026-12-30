@@ -108,7 +108,7 @@ export default function IOSDevice({ children, width = 402, height = 874, dark = 
         }}
       />
       {/* status bar */}
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+      <div data-testid="ios-status-bar" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
         <IOSStatusBar dark={dark} />
       </div>
       {/* content */}
