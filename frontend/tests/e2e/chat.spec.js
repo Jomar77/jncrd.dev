@@ -79,6 +79,24 @@ test('a network error on the health check still switches to the backup bot', asy
   await expect(page.getByText('Backup bot')).toBeVisible();
 });
 
+// A new visitor (not verified) with the API down must get the backup bot straight
+// away, not an email form whose Send OTP is the only way out.
+test('a new visitor with the API down gets the backup bot without the email form', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+    localStorage.setItem('gdpr_consent', 'true');
+  });
+  await page.route('**/api/**', (route) => route.abort('connectionrefused'));
+
+  await page.goto('/');
+
+  await expect(page.getByText('Backup bot')).toBeVisible();
+  await expect(page.getByPlaceholder('your@email.com')).toHaveCount(0);
+  await page.getByPlaceholder("Ask me anything about Jomar's resume...").fill('What are your skills?');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('paragraph').filter({ hasText: 'What are your skills?' })).toBeVisible();
+});
+
 test('the chat request no longer sends the email', async ({ page }) => {
   await startVerifiedWithHealthCheck(page);
   await page.addInitScript(() => localStorage.setItem('jncrd_email', 'visitor@example.com'));
@@ -105,6 +123,18 @@ async function askOnce(page, askReply) {
   await page.getByPlaceholder("Ask me anything about Jomar's resume...").fill('Who is Jomar?');
   await page.getByRole('button', { name: 'Send message' }).click();
 }
+
+// The answer must stay on screen: scrolling the page so the end of the chat sits at
+// the top of the viewport hid the answer under the navbar.
+test('the answer stays in view after sending a question', async ({ page }) => {
+  const answer = 'Jomar builds event-driven systems and full-stack .NET and React apps. '.repeat(6);
+  await askOnce(page, { status: 200, contentType: 'application/json', body: JSON.stringify({ answer, questions_remaining: 2 }) });
+
+  await expect(page.getByText('2 questions remaining')).toBeVisible();
+  await page.waitForTimeout(1500); // let the smooth scroll finish
+  await expect(page.getByRole('paragraph').filter({ hasText: 'Jomar builds event-driven systems' })).toBeInViewport();
+  await expect(page.getByPlaceholder("Ask me anything about Jomar's resume...")).toBeInViewport();
+});
 
 test('a non-JSON 503 from the chat request says busy instead of switching to the backup bot', async ({ page }) => {
   await askOnce(page, { status: 503, contentType: 'text/html', body: '<html><body>Service Unavailable</body></html>' });
