@@ -1,11 +1,14 @@
 import { Box, Button, Flex, Text, Link } from '@chakra-ui/react';
+import { useLocation } from 'react-router-dom';
 import { useConsent } from '@/hooks/useConsent';
 
 export function ConsentBanner() {
   const { hasMadeChoice, acceptConsent, declineConsent } = useConsent();
+  const { pathname } = useLocation();
 
   // For strict GDPR, we must show the banner until a choice is made.
-  if (hasMadeChoice) return null;
+  // /mobile-view only frames the site; the site inside the frame shows its own banner.
+  if (hasMadeChoice || pathname === '/mobile-view') return null;
 
   return (
     <Box position="fixed" bottom={0} left={0} right={0} bg="surface.card" borderTop="1px solid" borderColor="brand.500" p={4} zIndex={1000} boxShadow="0 -4px 10px rgba(0,0,0,0.3)">
