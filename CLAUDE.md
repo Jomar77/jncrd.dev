@@ -8,8 +8,8 @@ Personal site jncrd.dev with a RAG chatbot that answers visitor questions from r
 - **Deploy:** frontend on Vercel (root `frontend`), backend on the homelab; manual `cd.yml` deploys the frontend to Vercel; the backend is deployed by hand on the box.
 
 ## Commands
-- Backend tests: `cd backend && uv run pytest` (CI sets `PYTHONPATH` to the repo root)
-- Backend dev: `cd backend && uv run uvicorn main:app --reload`
+- Backend tests: `cd backend && PYTHONPATH=.. uv run pytest` (the tests import `backend.main`; CI sets `PYTHONPATH` the same way)
+- Backend dev, from the repo root: `ENVIRONMENT=development uv run --project backend uvicorn backend.main:app --reload`
 - Frontend: `cd frontend && npm run lint && npm run build`
 - E2E: `cd frontend && npm run test:e2e` (CI runs only `tests/e2e/chat.spec.js`; the webhook spec needs Postgres and a real OpenAI key)
 
