@@ -107,12 +107,11 @@ export default function IOSDevice({ children, width = 402, height = 874, dark = 
           zIndex: 50,
         }}
       />
-      {/* status bar */}
-      <div data-testid="ios-status-bar" style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
-        <IOSStatusBar dark={dark} />
-      </div>
-      {/* content */}
+      {/* status bar above the content, like the safe area on a real phone */}
       <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <div data-testid="ios-status-bar">
+          <IOSStatusBar dark={dark} />
+        </div>
         <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
       </div>
       {/* home indicator */}
