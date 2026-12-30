@@ -23,9 +23,8 @@ API spend.
 ## Running locally
 
 ```bash
-# Backend
-cd backend
-uv run uvicorn main:app --reload
+# Backend (from the repo root: the app imports itself as the `backend` package)
+ENVIRONMENT=development uv run --project backend uvicorn backend.main:app --reload
 
 # Frontend
 cd frontend
@@ -39,7 +38,7 @@ webhook, and JWT secrets. A local Postgres + pgvector instance can be started wi
 ## Testing
 
 ```bash
-cd backend && uv run pytest        # backend unit tests
+cd backend && PYTHONPATH=.. uv run pytest   # backend unit tests
 cd frontend && npm run test:e2e    # Playwright e2e tests
 cd frontend && npm run lint        # ESLint (TypeScript + JS)
 ```
