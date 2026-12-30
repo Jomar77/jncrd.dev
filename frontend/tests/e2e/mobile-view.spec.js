@@ -44,3 +44,12 @@ test('the embedded site starts below the status bar', async ({ page }) => {
   expect(bar).not.toBeNull();
   expect(frame.y).toBeGreaterThanOrEqual(bar.y + bar.height);
 });
+
+// The frame page collects nothing; only the site inside the phone asks for consent.
+test('shows one consent banner, inside the phone', async ({ page }) => {
+  await page.goto('/mobile-view');
+
+  const inner = page.frameLocator(FRAME);
+  await expect(inner.getByRole('button', { name: 'Accept and continue' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Accept and continue' })).toHaveCount(0);
+});
