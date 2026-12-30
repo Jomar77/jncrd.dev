@@ -34,3 +34,13 @@ test('ignores an invalid season param', async ({ page }) => {
 
   await expect(page.locator(FRAME)).toHaveAttribute('src', '/');
 });
+
+// The status bar (time, signal, battery) must sit above the site, not on top of its navbar.
+test('the embedded site starts below the status bar', async ({ page }) => {
+  await page.goto('/mobile-view');
+
+  const bar = await page.getByTestId('ios-status-bar').boundingBox();
+  const frame = await page.locator(FRAME).boundingBox();
+  expect(bar).not.toBeNull();
+  expect(frame.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+});
