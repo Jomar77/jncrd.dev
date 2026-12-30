@@ -124,6 +124,18 @@ async function askOnce(page, askReply) {
   await page.getByRole('button', { name: 'Send message' }).click();
 }
 
+// The answer must stay on screen: scrolling the page so the end of the chat sits at
+// the top of the viewport hid the answer under the navbar.
+test('the answer stays in view after sending a question', async ({ page }) => {
+  const answer = 'Jomar builds event-driven systems and full-stack .NET and React apps. '.repeat(6);
+  await askOnce(page, { status: 200, contentType: 'application/json', body: JSON.stringify({ answer, questions_remaining: 2 }) });
+
+  await expect(page.getByText('2 questions remaining')).toBeVisible();
+  await page.waitForTimeout(1500); // let the smooth scroll finish
+  await expect(page.getByRole('paragraph').filter({ hasText: 'Jomar builds event-driven systems' })).toBeInViewport();
+  await expect(page.getByPlaceholder("Ask me anything about Jomar's resume...")).toBeInViewport();
+});
+
 test('a non-JSON 503 from the chat request says busy instead of switching to the backup bot', async ({ page }) => {
   await askOnce(page, { status: 503, contentType: 'text/html', body: '<html><body>Service Unavailable</body></html>' });
 
