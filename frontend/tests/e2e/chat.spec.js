@@ -136,6 +136,17 @@ test('the answer stays in view after sending a question', async ({ page }) => {
   await expect(page.getByPlaceholder("Ask me anything about Jomar's resume...")).toBeInViewport();
 });
 
+// Answers come with line breaks (lists, paragraphs); the bubble must show them,
+// not run every bullet into one paragraph.
+test('the answer keeps its line breaks', async ({ page }) => {
+  const answer = 'Jomar works on:\n\n• **Databases**: PostgreSQL.\n• **Cloud**: Azure.';
+  await askOnce(page, { status: 200, contentType: 'application/json', body: JSON.stringify({ answer, questions_remaining: 2 }) });
+
+  const bubble = page.getByRole('paragraph').filter({ hasText: 'Jomar works on:' });
+  await expect(bubble).toBeVisible();
+  expect(await bubble.innerText()).toContain('PostgreSQL.\n• Cloud');
+});
+
 test('a non-JSON 503 from the chat request says busy instead of switching to the backup bot', async ({ page }) => {
   await askOnce(page, { status: 503, contentType: 'text/html', body: '<html><body>Service Unavailable</body></html>' });
 
