@@ -35,7 +35,7 @@ export function ChatBubble({ role, content, index }: ChatBubbleProps) {
         border={!isUser ? '1px solid' : 'none'}
         borderColor="surface.border"
       >
-        <Text fontSize="sm" lineHeight="1.7" color="whiteAlpha.900">
+        <Text fontSize="sm" lineHeight="1.7" color="whiteAlpha.900" whiteSpace="pre-line">
           {!isUser ? renderMessageContent(content) : content}
         </Text>
       </Box>
